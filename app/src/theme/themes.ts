@@ -6,7 +6,7 @@ export type ThemeMode = 'day' | 'night';
 /** Browser-chrome colour (`<meta name="theme-color">`) for each mode — matches `--desk`. */
 export const THEME_CHROME_COLOR: Record<ThemeMode, string> = {
   day: '#ffc145',
-  night: '#0c3947',
+  night: '#242427',
 };
 
 /**

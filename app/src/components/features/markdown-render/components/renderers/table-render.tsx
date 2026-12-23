@@ -176,7 +176,7 @@ const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) 
 
 /** Wraps at words, and inside them only when one alone is wider than a column. */
 const CELL_CLASSES =
-  'min-w-[8rem] max-w-[24rem] px-3.5 py-2.5 align-top [overflow-wrap:anywhere] [&:not(:last-child)]:border-r-2 border-line/25';
+  'min-w-[6.5rem] sm:min-w-[8rem] max-w-[24rem] px-3.5 py-2.5 align-top [overflow-wrap:anywhere] [&:not(:last-child)]:border-r-2 border-line/25';
 
 const Header: React.FC<React.ComponentPropsWithoutRef<'th'>> = (props) => (
   <th
