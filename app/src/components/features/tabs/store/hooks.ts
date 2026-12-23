@@ -12,8 +12,6 @@ export const useActiveTabId = () => useTabsStore((state) => state.activeTabId);
 export const useActiveTab = () =>
   useTabsStore((state) => state.tabs.find((t) => t.id === state.activeTabId));
 export const useShowEmptyState = () => useTabsStore((state) => state.showEmptyState);
-export const useHeaderVisible = () => useTabsStore((state) => state.isHeaderVisible);
-export const useStatusBarVisible = () => useTabsStore((state) => state.isStatusBarVisible);
 
 /**
  * Subscribes to a single tab by id. Re-renders when that tab's object identity
@@ -42,17 +40,10 @@ export const useTabsActions = () =>
       createTab: state.createTab,
       createFromPaste: state.createFromPaste,
       openDocument: state.openDocument,
-      createUntitledTab: state.createUntitledTab,
       setActiveTab: state.setActiveTab,
       updateTabReadingState: state.updateTabReadingState,
-      updateTabContent: state.updateTabContent,
       getTabById: state.getTabById,
       setShowEmptyState: state.setShowEmptyState,
       findTabByFileId: state.findTabByFileId,
-      toggleHeaderVisibility: state.toggleHeaderVisibility,
-      toggleStatusBarVisibility: state.toggleStatusBarVisibility,
-      pinTab: state.pinTab,
-      unpinTab: state.unpinTab,
-      duplicateTab: state.duplicateTab,
     }))
   );

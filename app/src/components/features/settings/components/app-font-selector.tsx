@@ -30,7 +30,7 @@ const AppFontSelector: React.FC = () => {
   );
 
   const currentFontLabel = useMemo(
-    () => APP_FONT_OPTIONS.find((f) => f.value === appFontFamily)?.label ?? 'Cascadia Code',
+    () => APP_FONT_OPTIONS.find((f) => f.value === appFontFamily)?.label ?? 'Gabarito',
     [appFontFamily]
   );
 
@@ -97,7 +97,7 @@ const AppFontRow = memo<AppFontRowProps>(({ font, isSelected, onSelect }) => {
   }, [onSelect, font.value]);
 
   const handleMouseEnter = useCallback(() => {
-    if (font.value !== 'geist' && !isFontLoaded(font.value as FontFamily)) {
+    if (!isFontLoaded(font.value as FontFamily)) {
       loadFont(font.value as FontFamily).catch((error) => {
         console.error('Failed to preload font on hover:', font.value, error);
       });

@@ -33,7 +33,7 @@ const ControlButton: React.FC<ControlButtonProps> = memo(
           ? 'text-foreground/12 cursor-not-allowed'
           : active
             ? 'text-primary bg-primary/8'
-            : 'text-muted-foreground/60 hover:text-foreground hover:bg-foreground/6'
+            : 'text-muted-foreground hover:text-foreground hover:bg-foreground/6'
       )}
     >
       <Icon className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ const SlideControls: React.FC<SlideControlsProps> = memo(
 
           {/* Mobile: two-row layout */}
           <div className="sm:hidden">
-            <div className="flex items-center justify-between px-3 py-2 bg-background/80 backdrop-blur-xl">
+            <div className="flex items-center justify-between px-3 py-2 bg-background ">
               <ControlButton onClick={onExit} icon={X} ariaLabel="Exit presentation" />
 
               <div className="flex items-center gap-0.5">
@@ -138,7 +138,7 @@ const SlideControls: React.FC<SlideControlsProps> = memo(
               </div>
 
               {startTime ? (
-                <div className="flex items-center gap-1 text-muted-foreground/35">
+                <div className="flex items-center gap-1 text-muted-foreground">
                   <Clock className="h-3 w-3" />
                   <span className="text-xs tabular-nums font-mono">{formatElapsed(elapsed)}</span>
                 </div>
@@ -147,7 +147,7 @@ const SlideControls: React.FC<SlideControlsProps> = memo(
               )}
             </div>
 
-            <div className="flex items-center justify-center gap-3 px-3 pb-2 bg-background/80 backdrop-blur-xl">
+            <div className="flex items-center justify-center gap-3 px-3 pb-2 bg-background ">
               <ControlButton
                 onClick={onToggleFilmstrip}
                 icon={GalleryHorizontal}
@@ -172,13 +172,13 @@ const SlideControls: React.FC<SlideControlsProps> = memo(
           </div>
 
           {/* Desktop: single-row layout */}
-          <div className="hidden sm:flex items-center justify-between px-5 py-2.5 bg-background/80 backdrop-blur-xl">
+          <div className="hidden sm:flex items-center justify-between px-5 py-2.5 bg-background ">
             {/* Left: exit + timer */}
             <div className="flex items-center gap-4 min-w-40">
               <ControlButton onClick={onExit} icon={X} label="Exit" />
 
               {startTime && (
-                <div className="flex items-center gap-1.5 text-muted-foreground/35">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
                   <Clock className="h-3 w-3" />
                   <span className="text-xs tabular-nums font-mono">{formatElapsed(elapsed)}</span>
                 </div>

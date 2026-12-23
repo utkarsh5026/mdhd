@@ -65,7 +65,10 @@ export function removeMarkdownFormatting(text: string): string {
   let cleanText = text;
 
   // Remove code blocks
-  cleanText = cleanText.replace(/```[\s\S]*?```/g, '');
+  cleanText = cleanText.replace(
+    /^[ \t]*(`{3,}|~{3,})[\s\S]*?(^[ \t]*\1[`~]*[ \t]*$|$(?![\s\S]))/gm,
+    ''
+  );
 
   // Remove inline code
   cleanText = cleanText.replace(/`[^`]*`/g, '');
@@ -161,6 +164,9 @@ function stripInlineMarkdown(line: string): string {
   );
 }
 
+const UNSPACED_SCRIPTS =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Khmer}\p{Script=Lao}]/gu;
+
 /**
  * Counts the number of words in a markdown string.
  *
@@ -174,8 +180,11 @@ export function countWords(text: string): number {
     return 0;
   }
   const cleanText = removeMarkdownFormatting(text);
-  const words = cleanText.split(/\s+/).filter((word) => word.length > 0);
-  return words.length;
+  // Chinese, Japanese and Thai are written without spaces, so a whole page
+  // would count as one word. Two characters to a word is the usual estimate.
+  const unspaced = cleanText.match(UNSPACED_SCRIPTS)?.length ?? 0;
+  const words = cleanText.replace(UNSPACED_SCRIPTS, ' ').match(/\S*[\p{L}\p{N}]\S*/gu)?.length ?? 0;
+  return words + Math.ceil(unspaced / 2);
 }
 
 /**
@@ -192,13 +201,64 @@ export function estimateReadingTime(
   const minutes = Math.max(1, wordCount / readingSpeed);
   return minutes * 60 * 1000;
 }
+/** Seconds to take in one line of code. Slower than prose, line for line. */
+const SECONDS_PER_CODE_LINE = 3;
+
+/**
+ * Whole minutes it takes to read a run of sections, code included.
+ *
+ * @param sections - The sections still to read.
+ * @returns At least 1, unless there is nothing to read at all.
+ */
+export function readingMinutes(
+  sections: readonly Pick<MarkdownSection, 'wordCount' | 'codeLines'>[]
+): number {
+  if (sections.length === 0) return 0;
+  const minutes = sections.reduce(
+    (sum, { wordCount, codeLines = 0 }) =>
+      sum + wordCount / AVERAGE_READING_SPEED_WPM + (codeLines * SECONDS_PER_CODE_LINE) / 60,
+    0
+  );
+  return Math.max(1, Math.round(minutes));
+}
+
+/**
+ * Reduces a heading's inline markdown to the words a reader sees, for places
+ * that show it as a plain label (tabs, spines, tooltips).
+ *
+ * Unlike a blanket strip this leaves `snake_case` and lone asterisks alone.
+ *
+ * @example
+ * plainHeading('The **`read_file`** [helper](./x.md) ##') // => 'The read_file helper'
+ */
+export function plainHeading(raw: string): string {
+  const text = raw
+    .replace(/\s+#+\s*$/, '')
+    .replace(/!\[([^\]]*)]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)](\([^)]*\)|\[[^\]]*])/g, '$1')
+    .replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/<(https?:[^>]+)>/g, '$1')
+    .replace(/(\*\*|~~)(?=\S)(.+?)(?<=\S)\1/g, '$2')
+    .replace(/(?<![\p{L}\p{N}_])(__?)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}_])/gu, '$2')
+    .replace(/\*(?=\S)([^*]+?)(?<=\S)\*/g, '$1')
+    .replace(/(`+)(.+?)\1/g, '$2')
+    .replace(/\\([\\`*_{}[\]()#+\-.!<>~|&])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || raw.trim();
+}
+
+/** Text that can sit above a `---` and still be a paragraph turned into a heading. */
+const SETEXT_CANDIDATE = /^ {0,3}(?![#>|`~+*-]|\d+[.)]\s)\S/;
+
 /**
  * Parses raw markdown into navigable sections split by headings (H1–H3).
  *
- * Splits the document at each heading boundary, preserving code blocks
- * intact. Content before the first heading becomes an "Introduction" section.
- * YAML frontmatter is extracted separately as metadata. Each section includes
- * accurate `startLine`/`endLine` offsets and a computed `wordCount`.
+ * Splits the document at each heading boundary — `#` headings and underlined
+ * ones alike — preserving code blocks intact. Content before the first heading
+ * becomes an "Introduction" section. YAML frontmatter is extracted separately
+ * as metadata. Each section includes accurate `startLine`/`endLine` offsets and
+ * a computed `wordCount`.
  *
  * @param markdown - The full raw markdown string to parse.
  * @returns A `ParseResult` containing the ordered `sections` array and
@@ -209,120 +269,106 @@ export const parseMarkdownIntoSections = (markdown: string): ParseResult => {
     extractFrontmatter(markdown);
   const lines = content.split('\n');
   const totalLines = markdown.split('\n').length;
-  const sections: MarkdownSection[] = [];
 
-  let currentSection: MarkdownSection | null = null;
-  let inCodeBlock = false;
-  let introContent = '';
-  const introStartLine = frontmatterLineCount;
-  const seenSlugs = new Map<string, number>();
+  /** A section under construction. Lines are joined once, at the end. */
+  interface Draft {
+    id: string;
+    title: string;
+    level: HeadingLevel | 0;
+    startLine: number;
+    endLine: number;
+    codeLines: number;
+    lines: string[];
+  }
 
-  const pushIntroContent = (endLine: number) => {
-    if (introContent.trim()) {
-      sections.push({
-        id: 'introduction',
-        title: 'Introduction',
-        content: introContent,
-        level: 0,
-        wordCount: 0,
-        startLine: introStartLine,
-        endLine,
-      });
-      introContent = '';
-    }
+  const drafts: Draft[] = [];
+  const usedIds = new Set<string>();
+  /** The fence that opened the current code block, e.g. ```` ```` ````. */
+  let fence: string | null = null;
+
+  let current: Draft = {
+    id: 'introduction',
+    title: 'Introduction',
+    level: 0,
+    startLine: frontmatterLineCount,
+    endLine: totalLines,
+    codeLines: 0,
+    lines: [],
   };
 
-  const initializeSection = (
-    title: string,
-    level: HeadingLevel,
-    startLine: number
-  ): MarkdownSection => {
-    const pounds = '#'.repeat(level);
-    let slug = slugify(title);
-    const count = seenSlugs.get(slug) ?? 0;
-    seenSlugs.set(slug, count + 1);
-    if (count > 0) {
-      slug = `${slug}-${count}`;
-    }
-    return {
-      id: slug,
+  const uniqueId = (title: string): string => {
+    const slug = slugify(title) || 'section';
+    let id = slug;
+    for (let n = 1; usedIds.has(id); n++) id = `${slug}-${n}`;
+    usedIds.add(id);
+    return id;
+  };
+
+  const finish = (draft: Draft) => {
+    // An introduction only exists if something was written before the first heading.
+    if (draft.level > 0 || draft.lines.some((line) => line.trim())) drafts.push(draft);
+  };
+
+  const startSection = (raw: string, level: HeadingLevel, line: number) => {
+    current.endLine = line;
+    finish(current);
+    const title = plainHeading(raw);
+    current = {
+      id: uniqueId(title),
       title,
-      content: pounds + ' ' + title + '\n',
       level,
-      wordCount: 0,
-      startLine,
-      endLine: 0,
+      startLine: line,
+      endLine: totalLines,
+      codeLines: 0,
+      lines: [`${'#'.repeat(level)} ${raw}`],
     };
   };
 
-  const handleHeading = (title: string, level: HeadingLevel, absoluteLine: number) => {
-    if (currentSection) {
-      currentSection.endLine = absoluteLine;
-      sections.push(currentSection);
-    } else if (introContent.trim()) {
-      pushIntroContent(absoluteLine);
-    }
-    currentSection = initializeSection(title, level, absoluteLine);
-  };
-
   for (let i = 0; i < lines.length; i++) {
-    const absoluteLine = i + frontmatterLineCount;
-    const line = lines[i].trimEnd();
+    // Only the carriage return goes: two trailing spaces are a line break.
+    const line = lines[i].replace(/\r$/, '');
+    const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
 
-    if (line.trim().startsWith('```')) {
-      inCodeBlock = !inCodeBlock;
-      if (currentSection !== null) {
-        (currentSection as MarkdownSection).content += line + '\n';
-      } else introContent += line + '\n';
+    if (fence !== null) {
+      const closes = marker && marker[1].startsWith(fence) && !marker[2].trim();
+      if (closes) fence = null;
+      else current.codeLines++;
+      current.lines.push(line);
       continue;
     }
 
-    if (inCodeBlock) {
-      if (currentSection !== null) {
-        (currentSection as MarkdownSection).content += line + '\n';
-      } else introContent += line + '\n';
+    // An info string can't contain a backtick; if it does this is inline code.
+    if (marker && !(marker[1][0] === '`' && marker[2].includes('`'))) {
+      fence = marker[1];
+      current.lines.push(line);
       continue;
     }
 
-    if (line.startsWith('#')) {
-      const headingMatch = /^(#{1,3})\s+(.+)$/.exec(line);
-      if (headingMatch) {
-        const depth = headingMatch[1].length as 1 | 2 | 3;
-        const title = headingMatch[2].trim();
-        handleHeading(title, depth, absoluteLine);
-        continue;
-      }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading) {
+      startSection(heading[2].trim(), heading[1].length as HeadingLevel, i + frontmatterLineCount);
+      continue;
     }
 
-    if (currentSection !== null) {
-      (currentSection as MarkdownSection).content += line + '\n';
-    } else {
-      introContent += line + '\n';
+    const underline = /^ {0,3}(={2,}|-{3,})\s*$/.exec(lines[i + 1] ?? '');
+    const startsParagraph = i === 0 || !lines[i - 1].trim();
+    if (underline && startsParagraph && SETEXT_CANDIDATE.test(line)) {
+      startSection(line.trim(), underline[1][0] === '=' ? 1 : 2, i + frontmatterLineCount);
+      i++;
+      continue;
     }
-  }
 
-  if (currentSection) {
-    (currentSection as MarkdownSection).endLine = totalLines;
-    sections.push(currentSection);
-  } else if (introContent.trim()) {
-    sections.push({
-      id: 'introduction',
-      title: 'Introduction',
-      content: introContent,
-      level: 0,
-      wordCount: 0,
-      startLine: introStartLine,
-      endLine: totalLines,
-    });
+    current.lines.push(line);
   }
+  finish(current);
 
-  const finalSections = sections.map((section) => ({
-    ...section,
-    wordCount: countWords(section.content),
-  }));
+  const sections: MarkdownSection[] = drafts.map(({ lines: body, ...draft }) => {
+    const text = body.join('\n') + '\n';
+    return { ...draft, content: text, wordCount: countWords(text) } as MarkdownSection;
+  });
 
   return {
-    sections: finalSections,
+    sections,
     metadata,
     ...(frontmatterError && { frontmatterError }),
   };
@@ -331,7 +377,7 @@ export const parseMarkdownIntoSections = (markdown: string): ParseResult => {
 /**
  * Converts a heading string into a URL-friendly slug for use as a section ID.
  *
- * Lowercases the text, strips non-word characters, and replaces whitespace
+ * Lowercases the text, strips punctuation (letters of every script stay), and replaces whitespace
  * with hyphens.
  *
  * @param text - The heading text to slugify.
@@ -344,7 +390,7 @@ export const parseMarkdownIntoSections = (markdown: string): ParseResult => {
 export const slugify = (text: string): string => {
   return text
     .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
+    .replace(/[^\p{L}\p{N}\p{M}_\s-]/gu, '')
     .replace(/\s+/g, '-')
     .replace(/--+/g, '-')
     .replace(/^-+/, '')

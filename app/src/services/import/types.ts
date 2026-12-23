@@ -4,10 +4,24 @@
  * `markdown` is the pass-through case (`.md` / `.markdown`) — no conversion runs.
  * Everything else goes through a converter in this service before being stored.
  *
+ * `text` is anything written without markup (`.txt`, `README`, `.rst`), `log` is
+ * line-oriented output kept verbatim, and `table` is `.csv` / `.tsv`. A file
+ * nobody has heard of is opened as `text` as long as its bytes are text.
+ *
  * `code` covers source files (`.ts`, `.py`, `.rs`, …), which are wrapped in
  * fenced blocks rather than translated into prose — see `code.ts`.
  */
-export type ImportFormat = 'markdown' | 'docx' | 'html' | 'code';
+export type ImportFormat =
+  | 'markdown'
+  | 'docx'
+  | 'doc'
+  | 'odt'
+  | 'rtf'
+  | 'html'
+  | 'table'
+  | 'text'
+  | 'log'
+  | 'code';
 
 /**
  * The result of converting a source document into markdown.

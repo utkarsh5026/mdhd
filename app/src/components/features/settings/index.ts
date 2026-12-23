@@ -7,7 +7,7 @@ export { ReadingSettingsSheet, SettingsPanel, useInitialFontSetup };
 export type { CodeDisplaySettings } from './store/code-display-settings';
 export { useCodeDisplaySettingsStore } from './store/code-display-settings';
 export type { ThemeKey } from './store/code-theme';
-export { codeThemes, useCodeThemeStore } from './store/code-theme';
+export { codeThemes } from './store/code-theme';
 export { getCodeMirrorTheme, getThemeBackground, isThemeKeyDark } from './store/codemirror-themes';
 export type {
   ReadingBackgroundFit,

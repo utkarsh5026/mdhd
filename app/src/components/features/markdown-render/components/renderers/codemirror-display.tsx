@@ -69,7 +69,7 @@ const CodeMirrorDisplay = ({
   const resolvedFontFamily = fontFamily
     ? /[,"]/.test(fontFamily)
       ? fontFamily
-      : `"${fontFamily}", monospace`
+      : `"${fontFamily} Variable", "${fontFamily}", monospace`
     : '"Source Code Pro", "Fira Code", monospace';
   const resolvedLineHeight = lineHeightValue ? String(lineHeightValue) : isDialog ? '1.8' : '1.6';
 
@@ -91,16 +91,13 @@ const CodeMirrorDisplay = ({
           ...(letterSpacing ? { letterSpacing: `${letterSpacing}px` } : {}),
         },
         '.cm-content': {
-          padding: isDialog ? '1.5rem' : '1rem',
+          padding: isDialog ? '1.5rem' : '0.75rem 0',
           minHeight: 'auto',
         },
-        '.cm-gutters': {
-          paddingLeft: '0.5rem',
-          paddingRight: '0.25rem',
-        },
+        '.cm-gutters': {},
         '.cm-lineNumbers .cm-gutterElement': {
           padding: '0 0.75rem 0 0.5rem',
-          minWidth: '2.5rem',
+          minWidth: '2.25rem',
         },
         '.cm-foldGutter .cm-gutterElement': {
           padding: '0 0.5rem',

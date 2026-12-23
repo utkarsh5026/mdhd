@@ -1,8 +1,7 @@
-import { toast } from 'sonner';
-
 import { detectCodeLanguage } from './code-languages';
-import { detectFormat, getExtension, isImportable, toMarkdownFilename } from './formats';
-import { type ConvertedDocument, DocumentConversionError } from './types';
+import { decodeText } from './decode';
+import { detectFormat, getExtension, toMarkdownFilename } from './formats';
+import { type ConvertedDocument, DocumentConversionError, type ImportFormat } from './types';
 
 /**
  * Derives a human-readable document title from a filename.
@@ -18,54 +17,45 @@ function titleFromFilename(filename: string): string {
   return base.replace(/[_-]+/g, ' ').trim() || 'Untitled';
 }
 
+/** Decodes a file, refusing it with a readable reason when it isn't text. */
+async function readText(file: File): Promise<string> {
+  const text = decodeText(await file.arrayBuffer());
+  if (text !== null) return text;
+
+  const extension = getExtension(file.name);
+  throw new DocumentConversionError(
+    file.name,
+    extension === '.pdf'
+      ? "MDHD can't read PDFs. If you have the original document, add that instead."
+      : "There's no text in this file that MDHD can read."
+  );
+}
+
 /**
  * Reads any supported document and returns it as markdown.
  *
- * Markdown files pass through untouched — same text, same filename — so this is
- * safe to call for every file in an upload batch. `.docx` (Word, and Google
- * Docs' "Download → Microsoft Word" export) and `.html` are converted in the
- * browser; the converters are dynamically imported so their ~500 KB of
- * dependencies only load when a user actually imports one. Source files are
- * wrapped in fenced blocks, one section per top-level construct.
+ * Markdown files keep their text and filename, so this is safe to call for
+ * every file in an upload batch. Everything else is converted in the browser;
+ * the converters are dynamically imported so their ~500 KB of dependencies only
+ * load when a user actually imports one. Source files are wrapped in fenced
+ * blocks, one section per top-level construct.
+ *
+ * A file whose name says nothing is opened as plain text if its bytes are text.
  *
  * @param file - The file to read.
  * @returns The markdown body, the filename to store it under (extension
  *   rewritten to `.md` for converted formats), and any conversion warnings.
- * @throws {DocumentConversionError} When the format is unsupported or the file
- *   cannot be parsed.
+ * @throws {DocumentConversionError} When the file isn't text, or is damaged.
  */
 export async function convertToMarkdown(file: File): Promise<ConvertedDocument> {
-  const format = detectFormat(file.name);
-
-  if (format === null) {
-    throw new DocumentConversionError(
-      file.name,
-      `Unsupported file type "${getExtension(file.name) || file.name}"`
-    );
-  }
+  const format = detectFormat(file.name) ?? 'text';
 
   if (format === 'markdown') {
-    return {
-      markdown: await file.text(),
-      filename: file.name,
-      format,
-      warnings: [],
-    };
+    return { markdown: await readText(file), filename: file.name, format, warnings: [] };
   }
 
   const filename = toMarkdownFilename(file.name);
   const title = titleFromFilename(file.name);
-
-  if (format === 'code') {
-    const { codeToMarkdown } = await import('./code');
-    const language = detectCodeLanguage(file.name) ?? 'text';
-    return {
-      markdown: codeToMarkdown(await file.text(), file.name, language),
-      filename,
-      format,
-      warnings: [],
-    };
-  }
 
   if (format === 'docx') {
     const { docxToMarkdown } = await import('./docx');
@@ -73,51 +63,80 @@ export async function convertToMarkdown(file: File): Promise<ConvertedDocument> 
     return { markdown, filename, format, warnings };
   }
 
-  const [{ htmlToMarkdown }, { ensureTitleHeading, normalizeMarkdown }] = await Promise.all([
+  return { markdown: await convertBody(file, format, title), filename, format, warnings: [] };
+}
+
+/** Runs the converter for a format that yields nothing but markdown. */
+async function convertBody(
+  file: File,
+  format: Exclude<ImportFormat, 'markdown' | 'docx'>,
+  title: string
+): Promise<string> {
+  const extension = getExtension(file.name);
+
+  switch (format) {
+    case 'doc': {
+      // Plenty of files called .doc are really RTF or HTML that Word saved
+      // under the old name, and Word opens them without a word about it.
+      const text = decodeText(await file.arrayBuffer());
+      if (text?.trimStart().startsWith('{\\rtf')) return convertRtf(text, file.name, title);
+      if (text !== null) {
+        return /<html|<body|<!doctype html/i.test(text.slice(0, 2000))
+          ? convertHtml(text, file.name, title)
+          : (await import('./text')).textToMarkdown(text, title);
+      }
+      return (await import('./doc')).docToMarkdown(file, title);
+    }
+    case 'odt': {
+      const { odtToMarkdown } = await import('./odt');
+      return withTitle(await odtToMarkdown(file), title);
+    }
+    case 'rtf':
+      return convertRtf(await readText(file), file.name, title);
+    case 'html':
+      return convertHtml(await readText(file), file.name, title);
+    case 'table': {
+      const { delimitedToMarkdown } = await import('./delimited');
+      return delimitedToMarkdown(await readText(file), title, extension);
+    }
+    case 'log': {
+      const { logToMarkdown } = await import('./text');
+      return logToMarkdown(await readText(file), title);
+    }
+    case 'code': {
+      const { codeToMarkdown } = await import('./code');
+      return codeToMarkdown(
+        await readText(file),
+        file.name,
+        detectCodeLanguage(file.name) ?? 'text'
+      );
+    }
+    case 'text': {
+      const { textToMarkdown } = await import('./text');
+      return textToMarkdown(await readText(file), title, extension);
+    }
+  }
+}
+
+async function withTitle(markdown: string, title: string): Promise<string> {
+  const { ensureTitleHeading } = await import('./markdown-cleanup');
+  return markdown.trim() ? ensureTitleHeading(markdown, title) : '';
+}
+
+async function convertRtf(text: string, filename: string, title: string): Promise<string> {
+  const { rtfToMarkdown } = await import('./rtf');
+  return withTitle(rtfToMarkdown(text, filename), title);
+}
+
+async function convertHtml(text: string, filename: string, title: string): Promise<string> {
+  const [{ htmlToMarkdown }, { normalizeMarkdown }] = await Promise.all([
     import('./html'),
     import('./markdown-cleanup'),
   ]);
 
   try {
-    const markdown = ensureTitleHeading(
-      normalizeMarkdown(htmlToMarkdown(await file.text())),
-      title
-    );
-    return { markdown, filename, format, warnings: [] };
+    return withTitle(normalizeMarkdown(htmlToMarkdown(text)), title);
   } catch (error) {
-    throw new DocumentConversionError(file.name, 'Could not read this HTML document', error);
-  }
-}
-
-/**
- * Converts the first importable file in a list, for the "open one document"
- * entry points (the welcome screen and the empty state) that read a single file
- * into a tab. Only the first readable file in the list is converted — the
- * explorer's upload buttons are the path for importing a whole batch.
- *
- * Unlike {@link convertToMarkdown} this never throws: a failed conversion is
- * reported to the user as a toast and resolves to `null`, because these call
- * sites are fire-and-forget drop handlers with nowhere to surface an error.
- *
- * @param files - Candidate files, typically the whole contents of a drop.
- * @returns The converted document, or `null` when the list held nothing
- *   readable, the document was empty, or conversion failed.
- */
-export async function convertFirstDocument(files: File[]): Promise<ConvertedDocument | null> {
-  const file = files.find(({ name }) => isImportable(name));
-  if (!file) return null;
-
-  try {
-    const converted = await convertToMarkdown(file);
-    if (!converted.markdown.trim()) return null;
-
-    converted.warnings.forEach((warning) => toast.warning(warning));
-    return converted;
-  } catch (error) {
-    if (error instanceof DocumentConversionError) {
-      toast.error(`Couldn't open "${error.filename}"`, { description: error.message });
-      return null;
-    }
-    throw error;
+    throw new DocumentConversionError(filename, 'Could not read this HTML document', error);
   }
 }

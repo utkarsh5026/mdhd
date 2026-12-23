@@ -8,9 +8,7 @@ import {
   MoreHorizontal,
   Pause,
   Share2,
-  Trash2,
   Volume2,
-  X,
 } from 'lucide-react';
 import { memo, useCallback, useState } from 'react';
 
@@ -21,18 +19,15 @@ import {
   useReadingContent,
   useReadingCurrentSection,
 } from '@/components/features/content-reading/hooks';
-import { useTabClose } from '@/components/features/tabs/hooks/use-tab-close';
-import { useActiveTabId, useTabs } from '@/components/features/tabs/store';
+import { Button } from '@/components/ui/button';
 import Icon from '@/components/ui/icon';
 import {
   ListPopover,
   ListPopoverContent,
   ListPopoverGroup,
-  ListPopoverGroupLabel,
   ListPopoverItem,
   ListPopoverTrigger,
 } from '@/components/ui/list-popover';
-import { cn } from '@/lib/utils';
 
 interface HeaderActionsMenuProps {
   onFullscreen: () => void;
@@ -43,15 +38,11 @@ interface HeaderActionsMenuProps {
 const HeaderActionsMenu: React.FC<HeaderActionsMenuProps> = memo(
   ({ onFullscreen, onPdfExport, onShare }) => {
     const isBookmarked = useIsCurrentSectionBookmarked();
-    const { toggleBookmark, isUnsavedTab } = useBookmarkActions();
+    const { toggleBookmark } = useBookmarkActions();
     const tts = useTTSContext();
     const isNarrating = tts.ttsStatus === 'playing' || tts.ttsStatus === 'paused';
     const currentSection = useReadingCurrentSection();
     const { markdown } = useReadingContent();
-
-    const tabs = useTabs();
-    const activeTabId = useActiveTabId();
-    const { closeTab, closeAllTabs } = useTabClose();
 
     const [copiedSection, setCopiedSection] = useState(false);
     const [copiedAll, setCopiedAll] = useState(false);
@@ -74,20 +65,19 @@ const HeaderActionsMenu: React.FC<HeaderActionsMenuProps> = memo(
     return (
       <ListPopover>
         <ListPopoverTrigger asChild>
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             aria-label="More actions"
-            className={cn(
-              'p-1.5 rounded-md transition-colors',
-              'text-muted-foreground hover:text-foreground hover:bg-accent/50'
-            )}
+            className="bg-transparent"
           >
-            <Icon icon={MoreHorizontal} size="md" />
-          </button>
+            <MoreHorizontal className="size-5" strokeWidth={2.75} />
+          </Button>
         </ListPopoverTrigger>
         <ListPopoverContent align="end" title="Actions">
           <ListPopoverGroup>
             <ListPopoverItem icon={<Icon icon={Maximize} size="sm" />} onClick={onFullscreen}>
-              Enter Fullscreen
+              Fullscreen
             </ListPopoverItem>
             {tts.isSupported && (
               <ListPopoverItem
@@ -102,86 +92,54 @@ const HeaderActionsMenu: React.FC<HeaderActionsMenuProps> = memo(
                 onClick={tts.togglePlayPause}
               >
                 {tts.ttsStatus === 'playing'
-                  ? 'Pause Narration'
+                  ? 'Pause'
                   : tts.ttsStatus === 'paused'
-                    ? 'Resume Narration'
-                    : 'Narrate'}
+                    ? 'Resume'
+                    : 'Read aloud'}
               </ListPopoverItem>
             )}
           </ListPopoverGroup>
-          <ListPopoverGroup className="border-t border-border/40 mt-1 pt-1">
+          <ListPopoverGroup className="mt-1 border-t-2 border-line pt-1">
             <ListPopoverItem
               icon={
-                <Icon
-                  icon={ClipboardCopy}
-                  size="sm"
-                  className={copiedSection ? 'text-green-500' : ''}
-                />
+                <Icon icon={ClipboardCopy} size="sm" className={copiedSection ? 'text-link' : ''} />
               }
               onClick={copySection}
               isActive={copiedSection}
             >
-              {copiedSection ? 'Copied!' : 'Copy Section'}
+              {copiedSection ? 'Copied!' : 'Copy section'}
             </ListPopoverItem>
             <ListPopoverItem
               icon={
-                <Icon
-                  icon={ClipboardList}
-                  size="sm"
-                  className={copiedAll ? 'text-green-500' : ''}
-                />
+                <Icon icon={ClipboardList} size="sm" className={copiedAll ? 'text-link' : ''} />
               }
               onClick={copyAll}
               isActive={copiedAll}
             >
-              {copiedAll ? 'Copied!' : 'Copy All Markdown'}
+              {copiedAll ? 'Copied!' : 'Copy everything'}
             </ListPopoverItem>
           </ListPopoverGroup>
-          <ListPopoverGroup className="border-t border-border/40 mt-1 pt-1">
+          <ListPopoverGroup className="mt-1 border-t-2 border-line pt-1">
             <ListPopoverItem icon={<Icon icon={FileText} size="sm" />} onClick={onPdfExport}>
               Export PDF
             </ListPopoverItem>
             <ListPopoverItem icon={<Icon icon={Share2} size="sm" />} onClick={onShare}>
-              Share Document
+              Share
             </ListPopoverItem>
           </ListPopoverGroup>
-          <ListPopoverGroup className="border-t border-border/40 mt-1 pt-1">
+          <ListPopoverGroup className="mt-1 border-t-2 border-line pt-1">
             <ListPopoverItem
               icon={
                 isBookmarked ? (
-                  <Icon icon={BookmarkCheck} size="sm" className="text-amber-400" />
+                  <Icon icon={BookmarkCheck} size="sm" className="text-mark" />
                 ) : (
                   <Icon icon={Bookmark} size="sm" />
                 )
               }
               isActive={isBookmarked}
               onClick={toggleBookmark}
-              suffix={
-                isUnsavedTab ? (
-                  <span className="text-[9px] px-1 rounded bg-muted/50 text-muted-foreground/50 leading-4">
-                    local
-                  </span>
-                ) : undefined
-              }
             >
-              {isBookmarked ? 'Remove Bookmark' : 'Bookmark Section'}
-            </ListPopoverItem>
-          </ListPopoverGroup>
-          <ListPopoverGroup className="border-t border-border/40 mt-1 pt-1 sm:hidden">
-            <ListPopoverGroupLabel>Tabs</ListPopoverGroupLabel>
-            <ListPopoverItem
-              icon={<Icon icon={X} size="sm" />}
-              onClick={() => activeTabId && closeTab(activeTabId)}
-              disabled={!activeTabId}
-            >
-              Close this tab
-            </ListPopoverItem>
-            <ListPopoverItem
-              icon={<Icon icon={Trash2} size="sm" />}
-              onClick={closeAllTabs}
-              disabled={tabs.length === 0}
-            >
-              Close all tabs
+              {isBookmarked ? 'Remove bookmark' : 'Bookmark this section'}
             </ListPopoverItem>
           </ListPopoverGroup>
         </ListPopoverContent>

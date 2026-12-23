@@ -2,7 +2,6 @@ import { Home, RefreshCcw } from 'lucide-react';
 import React from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
 
-import { useTheme } from '@/components/shared/theme/hooks/use-theme';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -20,7 +19,6 @@ import { Card } from '@/components/ui/card';
  */
 const ErrorBoundary: React.FC = () => {
   const error = useRouteError();
-  const { currentTheme } = useTheme();
 
   let errorMessage = 'An unexpected error occurred';
   let errorDetails = '';
@@ -46,21 +44,7 @@ const ErrorBoundary: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      {/* Background decorative elements */}
-      <div
-        className="absolute top-0 right-0 w-72 h-72 rounded-full opacity-10 blur-3xl -z-10"
-        style={{
-          background: `radial-gradient(circle, ${currentTheme.primary}, transparent)`,
-        }}
-      ></div>
-      <div
-        className="absolute bottom-0 left-0 w-64 h-64 rounded-full opacity-10 blur-3xl -z-10"
-        style={{
-          background: `radial-gradient(circle, ${currentTheme.primary}, transparent)`,
-        }}
-      ></div>
-
-      <Card className="max-w-md w-full p-6 md:p-8 shadow-lg border-primary/20 bg-card/90 backdrop-blur-sm rounded-3xl">
+      <Card className="max-w-md w-full p-6 md:p-8 border-primary/20 bg-card rounded-3xl">
         <div className="text-center">
           <div className="w-16 h-16 bg-primary/10 rounded-full mx-auto mb-4 flex items-center justify-center">
             <div className="text-4xl">😕</div>

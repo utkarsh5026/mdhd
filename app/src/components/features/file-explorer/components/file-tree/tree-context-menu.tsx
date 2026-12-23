@@ -118,7 +118,7 @@ export const TreeContextMenu: React.FC<TreeContextMenuProps> = ({
     <div
       ref={menuRef}
       role="menu"
-      className="fixed z-50 min-w-40 rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95"
+      className="fixed z-50 min-w-40 rounded-md border bg-popover p-1 text-popover-foreground animate-in fade-in-0 zoom-in-95"
       style={{ left: position.x, top: position.y }}
     >
       {canRename && (

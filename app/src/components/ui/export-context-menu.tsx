@@ -33,7 +33,7 @@ const ExportBottomSheet: React.FC<ExportContextMenuProps> = ({ title, items, chi
       {children}
       <button
         onClick={openSheet}
-        className="absolute top-2 right-2 p-2 rounded-full bg-card/80 backdrop-blur-sm border border-border/30 shadow-sm opacity-0 group-hover/export:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+        className="absolute top-2 right-2 p-2 rounded-full bg-card border border-border/30 opacity-0 group-hover/export:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
         aria-label={title}
       >
         <MoreVertical className="h-4 w-4 text-muted-foreground" />
@@ -69,16 +69,14 @@ const ExportDesktopMenu: React.FC<ExportContextMenuProps> = ({ title, items, chi
 
     <ContextMenuContent className="w-52 rounded-2xl">
       <div className="px-2 pt-1 pb-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-          {title}
-        </p>
+        <p className="text-xs font-semibold text-muted-foreground">{title}</p>
       </div>
       <ContextMenuSeparator />
       {items.map(({ label, description, onSelect }) => (
         <ContextMenuItem key={label} onSelect={onSelect} className="py-2 px-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-medium leading-none">{label}</span>
-            <span className="text-[11px] leading-none text-muted-foreground">{description}</span>
+            <span className="text-xs leading-none text-muted-foreground">{description}</span>
           </div>
         </ContextMenuItem>
       ))}

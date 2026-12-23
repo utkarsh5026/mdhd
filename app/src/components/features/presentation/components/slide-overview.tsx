@@ -21,18 +21,18 @@ const SlideOverview: React.FC<SlideOverviewProps> = memo(
     }, []);
 
     return (
-      <div className="fixed inset-0 z-70 flex flex-col bg-background/97 backdrop-blur-2xl animate-in fade-in duration-300">
+      <div className="fixed inset-0 z-70 flex flex-col bg-background animate-in fade-in duration-300">
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-10 py-4 sm:py-6">
           <div>
             <h2 className="text-base font-medium text-foreground/90">Slide Overview</h2>
-            <p className="text-xs text-muted-foreground/50 mt-0.5">{sections.length} slides</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{sections.length} slides</p>
           </div>
           <button
             onClick={onClose}
-            className="text-[13px] text-muted-foreground/60 hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-foreground/6 transition-colors duration-200"
+            className="text-[13px] text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-foreground/6 transition-colors duration-200"
           >
-            Close <kbd className="ml-2 text-[11px] text-muted-foreground/35 font-mono">esc</kbd>
+            Close <kbd className="ml-2 text-xs text-muted-foreground font-mono">esc</kbd>
           </button>
         </div>
 
@@ -97,17 +97,17 @@ const SlideThumb = memo(({ section, index, isActive, onSelect, ref }: SlideThumb
         'transition-all duration-250 ease-out',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
         isActive
-          ? 'bg-primary/[0.07] ring-1 ring-primary/25 shadow-sm'
+          ? 'bg-primary/[0.07] ring-1 ring-primary/25 '
           : 'bg-foreground/3 hover:bg-foreground/6 ring-1 ring-foreground/6 hover:ring-foreground/12'
       )}
     >
       {/* Slide number */}
       <div
         className={cn(
-          'absolute -top-2.5 -left-2 min-w-6 h-6 px-1.5 rounded-full flex items-center justify-center text-[11px] font-semibold z-10',
+          'absolute -top-2.5 -left-2 min-w-6 h-6 px-1.5 rounded-full flex items-center justify-center text-xs font-semibold z-10',
           isActive
             ? 'bg-primary text-primary-foreground'
-            : 'bg-muted/80 text-muted-foreground/70 group-hover:bg-muted group-hover:text-muted-foreground'
+            : 'bg-muted/80 text-muted-foreground group-hover:bg-muted group-hover:text-muted-foreground'
         )}
       >
         {index + 1}
@@ -125,7 +125,7 @@ const SlideThumb = memo(({ section, index, isActive, onSelect, ref }: SlideThumb
         {bodyLines.length > 0 && (
           <div className="flex flex-col gap-px">
             {bodyLines.map((line, i) => (
-              <p key={i} className="text-[10px] leading-relaxed text-muted-foreground/50 truncate">
+              <p key={i} className="text-xs leading-relaxed text-muted-foreground truncate">
                 {line}
               </p>
             ))}

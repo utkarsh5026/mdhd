@@ -47,13 +47,11 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = memo(
             ) : (
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
             )}
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 select-none">
-              {title}
-            </span>
+            <span className="text-xs font-semibold text-muted-foreground select-none">{title}</span>
           </div>
           <Badge
             variant="secondary"
-            className="text-[10px] px-1.5 py-0 h-4 min-w-5 justify-center bg-muted/50"
+            className="text-xs px-1.5 py-0 h-4 min-w-5 justify-center bg-muted/50"
           >
             {count}
           </Badge>
@@ -62,7 +60,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = memo(
         {expanded && (
           <div className={cn('overflow-y-auto', maxHeight)}>
             {count === 0 && emptyMessage ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
+              <div className="px-3 py-4 text-xs text-muted-foreground text-center">
                 {emptyMessage}
               </div>
             ) : (

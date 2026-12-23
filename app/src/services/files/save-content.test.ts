@@ -89,3 +89,12 @@ describe('updateSavedContent', () => {
     expect(stored?.contentHash).not.toBe(file.contentHash);
   });
 });
+
+describe('saving several documents at once', () => {
+  it('keeps every one when they share a name', async () => {
+    const saved = await Promise.all(
+      ['one', 'two', 'three'].map((content) => saveDocument(content, 'report.md'))
+    );
+    expect(new Set(saved.map(({ path }) => path)).size).toBe(3);
+  });
+});

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { fileStorageDB } from '@/services/indexeddb/file-db';
 
@@ -13,7 +13,6 @@ async function reset() {
     tabs: [],
     activeTabId: null,
     showEmptyState: true,
-    untitledCounter: 0,
   });
   localStorage.clear();
 }
@@ -86,60 +85,6 @@ describe('openDocument', () => {
     expect(actions().tabs).toHaveLength(0);
     expect(await fileStorageDB.buildFileTree()).toHaveLength(0);
   });
-
-  describe('when opened from an empty tab', () => {
-    it('fills that tab instead of leaving a blank one behind', async () => {
-      const emptyTabId = actions().createUntitledTab();
-
-      const tabId = await actions().openDocument('# Filled\n\nbody', {
-        filename: 'filled.md',
-        reuseTabId: emptyTabId,
-      });
-
-      expect(tabId).toBe(emptyTabId);
-      expect(actions().tabs).toHaveLength(1);
-    });
-
-    it('binds the reused tab to the stored file, so a reload keeps its content', async () => {
-      const emptyTabId = actions().createUntitledTab();
-
-      await actions().openDocument('# Filled\n\nbody', {
-        filename: 'filled.md',
-        reuseTabId: emptyTabId,
-      });
-      await simulateReload();
-
-      const tab = actions().getTabById(emptyTabId);
-      expect(tab?.sourceFileId).toBeDefined();
-      expect(tab?.content).toBe('# Filled\n\nbody');
-      expect(tab?.title).toBe('Filled');
-    });
-
-    it('still stores the document in the file explorer tree', async () => {
-      const emptyTabId = actions().createUntitledTab();
-
-      await actions().openDocument('# Filled', {
-        filename: 'filled.md',
-        reuseTabId: emptyTabId,
-      });
-
-      const tree = await fileStorageDB.buildFileTree();
-      expect(tree.map((node) => node.name)).toEqual(['filled.md']);
-    });
-
-    it('leaves a tab that already holds a document untouched', async () => {
-      const busyTabId = await actions().openDocument('# First', { filename: 'first.md' });
-
-      const tabId = await actions().openDocument('# Second', {
-        filename: 'second.md',
-        reuseTabId: busyTabId!,
-      });
-
-      expect(tabId).not.toBe(busyTabId);
-      expect(actions().getTabById(busyTabId!)?.content).toBe('# First');
-      expect(actions().tabs).toHaveLength(2);
-    });
-  });
 });
 
 describe('createFromPaste', () => {
@@ -160,29 +105,24 @@ describe('createFromPaste', () => {
   });
 });
 
-describe('updateTabContent', () => {
-  // This is the trap openDocument exists to avoid: filling an unsaved tab in
-  // memory looks fine until the page reloads, at which point the tab keeps its
-  // heading (titles are persisted) but has nothing left to show. Any new entry
-  // point for outside documents must persist first — see openDocument.
-  it('does not make an unsaved tab survive a reload', async () => {
-    const tabId = actions().createUntitledTab();
+describe('adoptContent', () => {
+  it('restores the document without losing the place in it', async () => {
+    const tabId = await actions().openDocument('# One\n\na\n\n# Two\n\nb', { filename: 'a.md' });
+    actions().updateTabReadingState(tabId!, { currentIndex: 1, sections: [] });
 
-    actions().updateTabContent(tabId, '# Only in memory');
-    await simulateReload();
+    actions().adoptContent(tabId!, '# One\n\na\n\n# Two\n\nb');
 
-    const tab = actions().getTabById(tabId);
-    expect(tab?.sourceFileId).toBeUndefined();
-    expect(tab?.content).toBe('');
+    const { readingState } = actions().getTabById(tabId!)!;
+    expect(readingState.sections).toHaveLength(2);
+    expect(readingState.currentIndex).toBe(1);
   });
 
-  it('writes through to IndexedDB for a file-backed tab', async () => {
-    const tabId = await actions().openDocument('# Before', { filename: 'doc.md' });
-    const { sourceFileId } = actions().getTabById(tabId!)!;
+  it('keeps the place inside a document that got shorter', async () => {
+    const tabId = await actions().openDocument('# One\n\na\n\n# Two\n\nb', { filename: 'a.md' });
+    actions().updateTabReadingState(tabId!, { currentIndex: 1 });
 
-    actions().updateTabContent(tabId!, '# After');
-    await vi.waitFor(async () => {
-      expect((await fileStorageDB.getFile(sourceFileId!))?.content).toBe('# After');
-    });
+    actions().adoptContent(tabId!, '# One');
+
+    expect(actions().getTabById(tabId!)?.readingState.currentIndex).toBe(0);
   });
 });

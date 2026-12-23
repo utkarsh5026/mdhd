@@ -2,6 +2,7 @@ import { Settings2, Type } from 'lucide-react';
 import React from 'react';
 
 import CodeMirrorDisplay from '@/components/features/markdown-render/components/renderers/codemirror-display';
+import { useThemeMode } from '@/components/shared/theme/store/theme-store';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { loadFont } from '@/lib/font-loader';
@@ -15,7 +16,6 @@ import {
   getCodeFontOption,
   useCodeDisplaySettingsStore,
 } from '../store/code-display-settings';
-import { useCodeThemeStore } from '../store/code-theme';
 import { SelectableOption, SettingsHeader } from './settings-commons';
 
 const sampleCode = `function greet(name: string) {
@@ -96,7 +96,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
 const CodeDisplaySelector: React.FC = () => {
   const settings = useCodeDisplaySettingsStore((s) => s.settings);
   const update = useCodeDisplaySettingsStore((s) => s.updateCodeDisplaySettings);
-  const { selectedTheme } = useCodeThemeStore();
+  const selectedTheme = useThemeMode();
 
   const selectedFont = getCodeFontOption(settings.fontFamily);
 
@@ -138,7 +138,9 @@ const CodeDisplaySelector: React.FC = () => {
             <div
               className="mt-2 text-sm text-muted-foreground truncate"
               style={{
-                fontFamily: /[,"]/.test(font.value) ? font.value : `"${font.value}", monospace`,
+                fontFamily: /[,"]/.test(font.value)
+                  ? font.value
+                  : `"${font.value} Variable", "${font.value}", monospace`,
                 fontFeatureSettings: settings.fontLigatures ? '"liga" 1' : '"liga" 0',
               }}
             >

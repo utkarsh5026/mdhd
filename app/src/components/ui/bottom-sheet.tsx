@@ -61,7 +61,7 @@ function BottomSheetContent({
         data-slot="bottom-sheet-content"
         className={cn(
           'fixed bottom-0 left-0 right-0 z-50 h-[70vh] sm:h-[80vh] md:h-[85vh] overflow-y-auto',
-          'rounded-t-2xl bg-background border-t border-border px-5 pb-6 pt-3',
+          'rounded-t-2xl bg-background border-3 border-b-0 border-line px-5 pb-6 pt-3',
           'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4 data-[state=open]:fade-in-0 data-[state=open]:duration-300',
           'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:fade-out-0 data-[state=closed]:duration-200',
           className
@@ -77,7 +77,7 @@ function BottomSheetContent({
       >
         {/* Drag handle + close button row */}
         <div className="relative py-3">
-          <div className="w-10 h-1 rounded-full bg-muted mx-auto" />
+          <div className="w-10 h-1 rounded-full bg-line mx-auto" />
           <DialogPrimitive.Close
             aria-label="Close"
             className="absolute top-1.5 right-0 p-2.5 rounded-full hover:bg-muted transition-colors cursor-pointer"

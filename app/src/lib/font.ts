@@ -3,6 +3,7 @@ import type { BodyFontWeight } from '@/components/features/markdown-render/utils
 export type FontFamily =
   | 'system-ui'
   | 'inter'
+  | 'gabarito'
   | 'georgia'
   | 'merriweather'
   | 'roboto-slab'
@@ -42,6 +43,14 @@ export const fontOptions: FontOption[] = [
     label: 'Cascadia Code',
     description: 'A monospaced font with a modern look',
     category: 'monospace',
+  },
+  {
+    value: 'gabarito',
+    label: 'Gabarito',
+    description: 'Round, friendly geometric sans-serif',
+    category: 'sans-serif',
+    isVariable: true,
+    weightRange: [400, 900],
   },
   {
     value: 'system-ui',
@@ -188,7 +197,8 @@ export const fontOptions: FontOption[] = [
     label: 'Literata',
     description: "Google Play Books' reading font",
     category: 'serif',
-    supportedWeights: [300, 400, 500, 600, 700],
+    isVariable: true,
+    weightRange: [200, 900],
   },
   {
     value: 'source-code-pro',
@@ -222,67 +232,47 @@ export const fontCategories = {
   monospace: fontOptions.filter((font) => font.category === 'monospace'),
 };
 
-export const FONT_CSS_MAP: Record<FontFamily, React.CSSProperties> = {
-  'cascadia-code': { fontFamily: '"Cascadia Code", monospace' },
-  'system-ui': {
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  },
-  inter: { fontFamily: '"Inter", sans-serif' },
-  georgia: { fontFamily: 'Georgia, serif' },
-  merriweather: { fontFamily: '"Merriweather", serif' },
-  'roboto-slab': { fontFamily: '"Roboto Slab", serif' },
-  'source-serif-pro': { fontFamily: '"Source Serif Pro", serif' },
-  'libre-baskerville': { fontFamily: '"Libre Baskerville", serif' },
-  lora: { fontFamily: '"Lora", serif' },
-  'pt-serif': { fontFamily: '"PT Serif", serif' },
-  'open-sans': { fontFamily: '"Open Sans", sans-serif' },
-  'atkinson-hyperlegible': { fontFamily: '"Atkinson Hyperlegible", sans-serif' },
-  'source-sans-pro': { fontFamily: '"Source Sans Pro", sans-serif' },
-  'nunito-sans': { fontFamily: '"Nunito Sans", sans-serif' },
-  'ibm-plex-sans': { fontFamily: '"IBM Plex Sans", sans-serif' },
-  'crimson-text': { fontFamily: '"Crimson Text", serif' },
-  spectral: { fontFamily: '"Spectral", serif' },
-  'eb-garamond': { fontFamily: '"EB Garamond", serif' },
-  bitter: { fontFamily: '"Bitter", serif' },
-  vollkorn: { fontFamily: '"Vollkorn", serif' },
-  literata: { fontFamily: '"Literata", serif' },
-  'source-code-pro': { fontFamily: '"Source Code Pro", monospace' },
-  'fira-code': { fontFamily: '"Fira Code", monospace' },
-  'jetbrains-mono': { fontFamily: '"JetBrains Mono", monospace' },
-};
-
-export const getFontCss = (font: FontFamily): React.CSSProperties => {
-  return FONT_CSS_MAP[font] ?? { fontFamily: 'inherit' };
-};
-
+/**
+ * CSS `font-family` stack for each option.
+ *
+ * The variable packages register themselves under a name of their own
+ * (`Inter Variable`), which therefore has to come first; the plain name only
+ * helps a reader who happens to have the font installed.
+ */
 export const fontFamilyMap: Record<FontFamily, string> = {
   'system-ui': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  inter: '"Inter", sans-serif',
+  gabarito: '"Gabarito Variable", "Trebuchet MS", sans-serif',
+  inter: '"Inter Variable", "Inter", sans-serif',
   georgia: 'Georgia, serif',
   merriweather: '"Merriweather", serif',
-  'roboto-slab': '"Roboto Slab", serif',
-  'source-serif-pro': '"Source Serif Pro", serif',
+  'roboto-slab': '"Roboto Slab Variable", "Roboto Slab", serif',
+  'source-serif-pro': '"Source Serif 4 Variable", "Source Serif Pro", serif',
   'libre-baskerville': '"Libre Baskerville", serif',
-  lora: '"Lora", serif',
+  lora: '"Lora Variable", "Lora", serif',
   'pt-serif': '"PT Serif", serif',
-  'open-sans': '"Open Sans", sans-serif',
+  'open-sans': '"Open Sans Variable", "Open Sans", sans-serif',
   'cascadia-code': '"Cascadia Code", monospace',
   'atkinson-hyperlegible': '"Atkinson Hyperlegible", sans-serif',
-  'source-sans-pro': '"Source Sans Pro", sans-serif',
-  'nunito-sans': '"Nunito Sans", sans-serif',
+  'source-sans-pro': '"Source Sans 3 Variable", "Source Sans Pro", sans-serif',
+  'nunito-sans': '"Nunito Sans Variable", "Nunito Sans", sans-serif',
   'ibm-plex-sans': '"IBM Plex Sans", sans-serif',
   'crimson-text': '"Crimson Text", serif',
   spectral: '"Spectral", serif',
-  'eb-garamond': '"EB Garamond", serif',
-  bitter: '"Bitter", serif',
+  'eb-garamond': '"EB Garamond Variable", "EB Garamond", serif',
+  bitter: '"Bitter Variable", "Bitter", serif',
   vollkorn: '"Vollkorn", serif',
-  literata: '"Literata", serif',
-  'source-code-pro': '"Source Code Pro", monospace',
-  'fira-code': '"Fira Code", monospace',
-  'jetbrains-mono': '"JetBrains Mono", monospace',
+  literata: '"Literata Variable", "Literata", serif',
+  'source-code-pro': '"Source Code Pro Variable", "Source Code Pro", monospace',
+  'fira-code': '"Fira Code Variable", "Fira Code", monospace',
+  'jetbrains-mono': '"JetBrains Mono Variable", "JetBrains Mono", monospace',
 };
 
-export type AppFontFamily = FontFamily | 'geist';
+/** Style object that previews or applies a font. */
+export const getFontCss = (font: FontFamily): React.CSSProperties => ({
+  fontFamily: fontFamilyMap[font] ?? 'inherit',
+});
+
+export type AppFontFamily = FontFamily;
 
 export interface AppFontOption {
   value: AppFontFamily;
@@ -291,15 +281,7 @@ export interface AppFontOption {
   category: 'serif' | 'sans-serif' | 'monospace';
 }
 
-const geistOption: AppFontOption = {
-  value: 'geist',
-  label: 'Geist',
-  description: 'Modern, clean sans-serif',
-  category: 'sans-serif',
-};
-
 export const APP_FONT_OPTIONS: AppFontOption[] = [
-  geistOption,
   ...fontOptions.map((f) => ({
     value: f.value,
     label: f.label,
@@ -308,10 +290,7 @@ export const APP_FONT_OPTIONS: AppFontOption[] = [
   })),
 ];
 
-export const APP_FONT_CSS_MAP: Record<AppFontFamily, string> = {
-  geist: "'GeistVariable', 'Geist', sans-serif",
-  ...fontFamilyMap,
-};
+export const APP_FONT_CSS_MAP: Record<AppFontFamily, string> = fontFamilyMap;
 
 export const appFontCategories = {
   'sans-serif': APP_FONT_OPTIONS.filter((font) => font.category === 'sans-serif'),

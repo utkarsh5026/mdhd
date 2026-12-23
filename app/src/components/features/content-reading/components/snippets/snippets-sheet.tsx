@@ -7,8 +7,8 @@ import {
   LanguageIcon,
 } from '@/components/features/image-export/utils/language-icons';
 import CodeMirrorDisplay from '@/components/features/markdown-render/components/renderers/codemirror-display';
-import { useCodeThemeStore } from '@/components/features/settings/store/code-theme';
 import { getThemeBackground } from '@/components/features/settings/store/codemirror-themes';
+import { useThemeMode } from '@/components/shared/theme/store/theme-store';
 import { cn } from '@/lib/utils';
 import type {
   CodeSnippet,
@@ -47,10 +47,10 @@ export const SectionDivider: React.FC<SectionDividerProps> = memo(
         {sectionTitle || 'Intro'}
       </span>
       <span className="flex-1" />
-      <span className="text-[10px] text-muted-foreground/40 tabular-nums shrink-0 bg-muted/40 px-1.5 py-0.5 rounded-full">
+      <span className="text-xs text-muted-foreground tabular-nums shrink-0 bg-muted/40 px-1.5 py-0.5 rounded-full">
         {count}
       </span>
-      <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/30 shrink-0 opacity-0 group-hover/divider:opacity-100 transition-opacity" />
+      <ArrowRight className="w-2.5 h-2.5 text-muted-foreground shrink-0 opacity-0 group-hover/divider:opacity-100 transition-opacity" />
     </button>
   )
 );
@@ -93,11 +93,11 @@ const DetailHeader: React.FC<{ snippet: Snippet; onNavigate: (i: number) => void
     )}
     title={`Go to "${snippet.sectionTitle || 'Intro'}"`}
   >
-    <span className="text-[10px] text-muted-foreground/35 shrink-0">in</span>
-    <span className="text-[11px] font-medium text-muted-foreground/60 truncate group-hover/detail-header:text-foreground/70 transition-colors">
+    <span className="text-xs text-muted-foreground shrink-0">in</span>
+    <span className="text-xs font-medium text-muted-foreground truncate group-hover/detail-header:text-foreground/70 transition-colors">
       {snippet.sectionTitle || 'Intro'}
     </span>
-    <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/25 shrink-0 opacity-0 group-hover/detail-header:opacity-100 transition-opacity" />
+    <ArrowRight className="w-2.5 h-2.5 text-muted-foreground shrink-0 opacity-0 group-hover/detail-header:opacity-100 transition-opacity" />
   </button>
 );
 
@@ -132,7 +132,7 @@ const CodeRow: React.FC<{
   snippet: CodeSnippet;
   onClick: (s: Snippet) => void;
 }> = ({ snippet, onClick }) => {
-  const { selectedTheme } = useCodeThemeStore();
+  const selectedTheme = useThemeMode();
   const bg = getThemeBackground(selectedTheme);
   const lineCount = snippet.code.split('\n').length;
 
@@ -151,25 +151,25 @@ const CodeRow: React.FC<{
           <div className="flex items-center gap-1.5 ml-1">
             <CodeLangIcon
               language={snippet.language}
-              className="w-3 h-3 text-muted-foreground/40 shrink-0"
+              className="w-3 h-3 text-muted-foreground shrink-0"
             />
-            <span className="text-[10px] font-medium text-muted-foreground/40 font-mono uppercase tracking-wide">
+            <span className="text-xs font-medium text-muted-foreground font-mono ">
               {snippet.language}
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground/25 tabular-nums ml-auto">
+          <span className="text-xs text-muted-foreground tabular-nums ml-auto">
             {lineCount} lines
           </span>
         </div>
 
         {/* Code preview */}
-        <pre className="px-3 py-2.5 text-[11px] leading-relaxed text-foreground/70 whitespace-pre overflow-hidden max-w-full font-source-code-pro">
+        <pre className="px-3 py-2.5 text-xs leading-relaxed text-foreground/70 whitespace-pre overflow-hidden max-w-full font-source-code-pro">
           {snippet.code
             .split('\n')
             .slice(0, 4)
             .map((line, i) => (
               <div key={i} className="truncate">
-                <span className="inline-block w-5 text-right mr-2.5 text-muted-foreground/20 select-none text-[10px]">
+                <span className="inline-block w-5 text-right mr-2.5 text-muted-foreground select-none text-xs">
                   {i + 1}
                 </span>
                 {line}
@@ -212,13 +212,13 @@ const ImageRow: React.FC<{
         }}
       />
       <div className="hidden w-full h-28 items-center justify-center">
-        <Image className="w-6 h-6 text-muted-foreground/15" />
+        <Image className="w-6 h-6 text-muted-foreground" />
       </div>
     </div>
 
     <div className="flex items-center gap-2 mt-1.5 px-0.5 min-w-0">
-      <Image className="w-2.5 h-2.5 text-muted-foreground/30 shrink-0" />
-      <p className="text-[10px] text-muted-foreground/45 truncate min-w-0">
+      <Image className="w-2.5 h-2.5 text-muted-foreground shrink-0" />
+      <p className="text-xs text-muted-foreground truncate min-w-0">
         {snippet.alt || domainOf(snippet.src)}
       </p>
     </div>
@@ -238,15 +238,13 @@ const VideoRow: React.FC<{
           'transition-all duration-200'
         )}
       >
-        <Play className="w-3.5 h-3.5 text-muted-foreground/50 ml-0.5" />
+        <Play className="w-3.5 h-3.5 text-muted-foreground ml-0.5" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] text-foreground/75 truncate font-medium">
           {snippet.isEmbed ? 'Embedded Video' : 'Video'}
         </p>
-        <p className="text-[10px] text-muted-foreground/35 truncate mt-0.5">
-          {domainOf(snippet.src)}
-        </p>
+        <p className="text-xs text-muted-foreground truncate mt-0.5">{domainOf(snippet.src)}</p>
       </div>
     </div>
   </SnippetRowWrapper>
@@ -265,13 +263,11 @@ const LinkRow: React.FC<{
           'transition-all duration-200'
         )}
       >
-        <Link className="w-3.5 h-3.5 text-muted-foreground/45" />
+        <Link className="w-3.5 h-3.5 text-muted-foreground" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] text-foreground/75 truncate font-medium">{snippet.text}</p>
-        <p className="text-[10px] text-muted-foreground/35 truncate mt-0.5">
-          {domainOf(snippet.url)}
-        </p>
+        <p className="text-xs text-muted-foreground truncate mt-0.5">{domainOf(snippet.url)}</p>
       </div>
     </div>
   </SnippetRowWrapper>
@@ -282,7 +278,7 @@ const CodeDetail: React.FC<{ snippet: CodeSnippet; onNavigate: (i: number) => vo
   onNavigate,
 }) => {
   const [copied, setCopied] = useState(false);
-  const { selectedTheme } = useCodeThemeStore();
+  const selectedTheme = useThemeMode();
   const bg = getThemeBackground(selectedTheme);
 
   const handleCopy = useCallback(() => {
@@ -301,24 +297,21 @@ const CodeDetail: React.FC<{ snippet: CodeSnippet; onNavigate: (i: number) => vo
     <SnippetDetailWrapper snippet={snippet} onNavigate={onNavigate}>
       <div className="flex items-center justify-between px-4 py-2 border-b border-border/10 min-w-0">
         <div className="flex items-center gap-2">
-          <CodeLangIcon
-            language={snippet.language}
-            className="w-3.5 h-3.5 text-muted-foreground/50"
-          />
-          <span className="text-[11px] text-muted-foreground/50 font-mono">{snippet.language}</span>
+          <CodeLangIcon language={snippet.language} className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-xs text-muted-foreground font-mono">{snippet.language}</span>
           <span className="w-px h-3 bg-border/20" />
-          <span className="text-[10px] text-muted-foreground/30 tabular-nums">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {snippet.code.split('\n').length} lines
           </span>
         </div>
         <button
           onClick={handleCopy}
           className={cn(
-            'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px]',
+            'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs',
             'transition-all duration-200',
             copied
-              ? 'text-green-500 bg-green-500/8'
-              : 'text-muted-foreground/50 hover:text-foreground hover:bg-accent/50'
+              ? 'text-link bg-green-500/8'
+              : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
           )}
         >
           {copied ? (
@@ -356,7 +349,7 @@ const ImageDetail: React.FC<{ snippet: ImageSnippet; onNavigate: (i: number) => 
 }) => (
   <SnippetDetailWrapper snippet={snippet} onNavigate={onNavigate}>
     <div className="flex-1 flex flex-col items-center justify-center gap-5 p-6 overflow-auto min-w-0 w-full">
-      <div className="rounded-xl overflow-hidden ring-1 ring-border/20 shadow-lg shadow-black/5 max-w-full min-w-0 w-full">
+      <div className="rounded-xl overflow-hidden ring-1 ring-border/20 max-w-full min-w-0 w-full">
         <img
           src={snippet.src}
           alt={snippet.alt}
@@ -364,7 +357,7 @@ const ImageDetail: React.FC<{ snippet: ImageSnippet; onNavigate: (i: number) => 
         />
       </div>
       {snippet.alt && (
-        <p className="text-[13px] text-muted-foreground/60 text-center max-w-xs leading-relaxed">
+        <p className="text-[13px] text-muted-foreground text-center max-w-xs leading-relaxed">
           {snippet.alt}
         </p>
       )}
@@ -380,7 +373,7 @@ const VideoDetail: React.FC<{ snippet: VideoSnippet; onNavigate: (i: number) => 
   <SnippetDetailWrapper snippet={snippet} onNavigate={onNavigate}>
     <div className="flex-1 flex flex-col items-center justify-center gap-5 p-4 overflow-auto min-w-0">
       {snippet.isEmbed ? (
-        <div className="w-full rounded-xl overflow-hidden ring-1 ring-border/20 shadow-lg shadow-black/5">
+        <div className="w-full rounded-xl overflow-hidden ring-1 ring-border/20 ">
           <iframe
             src={snippet.src}
             className="w-full"
@@ -394,7 +387,7 @@ const VideoDetail: React.FC<{ snippet: VideoSnippet; onNavigate: (i: number) => 
         <video
           src={snippet.src}
           controls
-          className="max-w-full max-h-[55vh] rounded-xl ring-1 ring-border/20 shadow-lg shadow-black/5"
+          className="max-w-full max-h-[55vh] rounded-xl ring-1 ring-border/20 "
         />
       )}
       <ExternalLinkButton href={snippet.src} label={domainOf(snippet.src)} />
@@ -414,13 +407,11 @@ const LinkDetail: React.FC<{ snippet: LinkSnippet; onNavigate: (i: number) => vo
           'bg-muted/20 ring-1 ring-border/20'
         )}
       >
-        <Link className="w-5 h-5 text-muted-foreground/35" />
+        <Link className="w-5 h-5 text-muted-foreground" />
       </div>
       <div className="text-center space-y-2 max-w-sm min-w-0">
         <p className="text-sm text-foreground/80 leading-snug font-medium">{snippet.text}</p>
-        <p className="text-[11px] text-muted-foreground/35 break-all leading-relaxed">
-          {snippet.url}
-        </p>
+        <p className="text-xs text-muted-foreground break-all leading-relaxed">{snippet.url}</p>
       </div>
       <ExternalLinkButton href={snippet.url} label="Open link" />
     </div>

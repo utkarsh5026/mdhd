@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { useTabsStore } from '@/components/features/tabs/store/tabs-store';
 
@@ -34,8 +34,8 @@ interface UseReadingInteractionsReturn {
  * Centralizes reading-mode interaction logic for {@link ReadingCore}.
  *
  * Wires zen-mode actions to the tab store, combines zen and controls into
- * unified click/double-click handlers, manages section selection and
- * visibility tracking, and resets scroll position on card changes.
+ * unified click/double-click handlers, and manages section selection and
+ * visibility tracking.
  *
  * @hook
  * @param onSearch - Optional callback forwarded to {@link useControls} for
@@ -79,18 +79,13 @@ export const useReadingInteractions = (onSearch?: () => void): UseReadingInterac
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { isControlsVisible, handleInteraction, handleDoubleClick } = useControls({
+  const { isControlsVisible, handleInteraction } = useControls({
     goToNext,
     goToPrevious,
     readingMode,
     onSearch,
+    scrollRef,
   });
-
-  useEffect(() => {
-    if (readingMode === 'card' && scrollRef.current) {
-      scrollRef.current.scrollTop = 0;
-    }
-  }, [currentIndex, readingMode]);
 
   const handleSelectCard = useCallback(
     (index: number) => {
@@ -119,9 +114,9 @@ export const useReadingInteractions = (onSearch?: () => void): UseReadingInterac
     if (isZenMode) {
       handleZenDoubleTap();
     } else {
-      handleDoubleClick();
+      handleInteraction();
     }
-  }, [isZenMode, handleZenDoubleTap, handleDoubleClick]);
+  }, [isZenMode, handleZenDoubleTap, handleInteraction]);
 
   const handleContentClick = useCallback(() => {
     if (isZenMode) {

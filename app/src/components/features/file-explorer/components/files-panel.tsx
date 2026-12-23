@@ -110,7 +110,7 @@ const FilesPanel: React.FC<FilesPanelProps> = memo(({ className, onFileSelect })
     }
     return (
       <div className={cn('flex items-center justify-center flex-1', className)}>
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/40" />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -122,8 +122,8 @@ const FilesPanel: React.FC<FilesPanelProps> = memo(({ className, onFileSelect })
         <div className="px-3 py-2 border-b border-border/30">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <FileUp className="h-3 w-3 text-muted-foreground/40" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 select-none">
+              <FileUp className="h-3 w-3 text-muted-foreground" />
+              <span className="text-xs font-semibold text-muted-foreground select-none">
                 Explorer
               </span>
             </div>
@@ -154,11 +154,9 @@ const FilesPanel: React.FC<FilesPanelProps> = memo(({ className, onFileSelect })
         {/* Files section */}
         <div className="flex flex-col flex-1 overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border/25">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40 select-none">
-              Files
-            </span>
+            <span className="text-xs font-semibold text-muted-foreground select-none">Files</span>
             {uploadedFileCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/40 font-medium bg-muted/40 px-1.5 py-0.5 rounded-full leading-none">
+              <span className="text-xs text-muted-foreground font-medium bg-muted/40 px-1.5 py-0.5 rounded-full leading-none">
                 {uploadedFileCount}
               </span>
             )}
@@ -167,18 +165,18 @@ const FilesPanel: React.FC<FilesPanelProps> = memo(({ className, onFileSelect })
           <DropZone onDrop={handleDrop} className="flex flex-col flex-1 overflow-y-auto">
             {isLoading && !isUploading ? (
               <div className="flex items-center justify-center flex-1">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/40" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : fileTree.length === 0 ? (
               <div className="flex flex-col items-center justify-center flex-1 gap-3 px-4 py-8 text-center">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/50">
-                  <Upload className="h-4 w-4 text-muted-foreground/40" />
+                  <Upload className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground/50">No files yet</p>
-                  <p className="text-[11px] text-muted-foreground/35 leading-relaxed">
+                  <p className="text-xs font-medium text-muted-foreground">No files yet</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     Drop files here, paste with{' '}
-                    <kbd className="font-mono text-[10px] bg-muted/60 px-1 py-0.5 rounded">
+                    <kbd className="font-mono text-xs bg-muted/60 px-1 py-0.5 rounded">
                       Ctrl+Shift+V
                     </kbd>
                     , or use the buttons above

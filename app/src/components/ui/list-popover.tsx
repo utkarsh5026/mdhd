@@ -31,8 +31,8 @@ function ListPopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-200 min-w-52 max-w-72 rounded-2xl border border-border',
-          'bg-popover text-popover-foreground shadow-lg backdrop-blur-2xl',
+          'z-200 min-w-56 max-w-80 overflow-hidden rounded-xl border-3 border-line',
+          'bg-popover text-popover-foreground',
           'animate-in fade-in-0 zoom-in-95',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           className
@@ -41,12 +41,10 @@ function ListPopoverContent({
       >
         {title != null && (
           <div className="px-3 py-2 border-b border-border/50">
-            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-              {title}
-            </span>
+            <span className="text-sm text-muted-foreground font-bold">{title}</span>
           </div>
         )}
-        <div className="max-h-64 overflow-y-auto py-1 scrollbar-none">{children}</div>
+        <div className="max-h-[min(28rem,60vh)] overflow-y-auto py-1.5">{children}</div>
         {footer}
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
@@ -72,12 +70,12 @@ function ListPopoverItem({
     <button
       disabled={disabled}
       className={cn(
-        'w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left transition-colors',
+        'w-full flex items-center gap-2.5 px-3.5 py-2 text-base font-medium text-left transition-colors',
         disabled
           ? 'opacity-50 cursor-default text-foreground'
           : isActive
-            ? 'bg-primary/10 text-primary font-medium'
-            : 'text-foreground hover:bg-accent/50',
+            ? 'bg-cyan text-foreground font-bold'
+            : 'text-foreground hover:bg-accent',
         className
       )}
       {...props}
@@ -107,12 +105,7 @@ function ListPopoverGroupLabel({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        'px-3 py-1.5 text-[10px] font-medium text-muted-foreground/50 uppercase tracking-wider truncate',
-        className
-      )}
-    >
+    <div className={cn('px-3 py-1.5 text-sm font-bold text-muted-foreground truncate', className)}>
       {children}
     </div>
   );

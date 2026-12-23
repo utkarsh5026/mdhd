@@ -1,8 +1,8 @@
 import { useMarkdownStyleStore } from '@/components/features/markdown-style/store/markdown-style-store';
 import { useCodeDisplaySettingsStore } from '@/components/features/settings/store/code-display-settings';
-import { useCodeThemeStore } from '@/components/features/settings/store/code-theme';
 import { useReadingSettingsStore } from '@/components/features/settings/store/reading-settings-store';
 import { useThemeStore } from '@/components/shared/theme/store/theme-store';
+import { parseThemeMode } from '@/theme/themes';
 
 export interface SyncableStore {
   /** The localStorage key used by this store. */
@@ -64,24 +64,6 @@ export const syncableStores: SyncableStore[] = [
   },
 
   {
-    key: 'code-theme-storage',
-    label: 'Code Theme',
-    read: () => {
-      const raw = readLocalStorage('code-theme-storage');
-      if (!raw?.state) return null;
-      const inner = raw.state as Record<string, unknown>;
-      return inner.selectedTheme == null
-        ? null
-        : ({ selectedTheme: inner.selectedTheme } as Record<string, unknown>);
-    },
-    write: (value) => {
-      const wrapped = { state: value, version: 0 };
-      localStorage.setItem('code-theme-storage', JSON.stringify(wrapped));
-      useCodeThemeStore.persist.rehydrate();
-    },
-  },
-
-  {
     key: 'markdown-style',
     label: 'Markdown Style',
     read: () => {
@@ -95,32 +77,15 @@ export const syncableStores: SyncableStore[] = [
   },
 
   {
-    key: 'theme',
-    label: 'App Theme',
-    read: () => readLocalStorage('theme'),
+    // A key of its own rather than reusing `theme`: devices still running an
+    // older release sync a whole palette object there, and neither side should
+    // receive the other's shape.
+    key: 'theme-mode',
+    label: 'Day or Night',
+    read: () => readLocalStorage('theme-mode'),
     write: (value) => {
-      localStorage.setItem('theme', JSON.stringify(value));
-      useThemeStore.setState({ currentTheme: value as never });
-    },
-  },
-
-  {
-    key: 'bookmarked-themes',
-    label: 'Bookmarked Themes',
-    read: () => {
-      try {
-        const raw = localStorage.getItem('bookmarked-themes');
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? { bookmarks: parsed } : null;
-      } catch {
-        return null;
-      }
-    },
-    write: (value) => {
-      const bookmarks = (value as { bookmarks: unknown[] }).bookmarks ?? [];
-      localStorage.setItem('bookmarked-themes', JSON.stringify(bookmarks));
-      useThemeStore.setState({ bookmarkedThemes: bookmarks as never });
+      const mode = parseThemeMode(value);
+      if (mode) useThemeStore.getState().setMode(mode);
     },
   },
 ];

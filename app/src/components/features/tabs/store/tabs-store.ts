@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 import { patch, patchById, patchNested } from '@/lib/store-utils';
-import { saveDocument, updateSavedContent } from '@/services/files/save-content';
+import { saveDocument } from '@/services/files/save-content';
 import { fileStorageDB } from '@/services/indexeddb/file-db';
 import { parseMarkdownIntoSections } from '@/services/section/parsing';
 
@@ -29,16 +29,12 @@ export const useTabsStore = create<TabsState & TabsActions>()(
         showEmptyState: true,
         version: STORAGE_VERSION,
         _hasHydrated: false,
-        untitledCounter: 0,
-        isHeaderVisible: true,
-        isStatusBarVisible: true,
 
-        addTab: (newTab: Tab, options?: { incrementCounter?: boolean }) => {
+        addTab: (newTab: Tab) => {
           set((state) => ({
             tabs: [...state.tabs, newTab],
             activeTabId: newTab.id,
             showEmptyState: false,
-            ...(options?.incrementCounter ? { untitledCounter: state.untitledCounter + 1 } : {}),
           }));
           return newTab.id;
         },
@@ -68,20 +64,13 @@ export const useTabsStore = create<TabsState & TabsActions>()(
         openDocument: async (content, options = {}) => {
           if (!content.trim()) return null;
 
-          const { filename, title, reuseTabId } = options;
+          const { filename, title } = options;
 
           try {
             const file = await saveDocument(content, filename);
             const resolvedTitle = title || extractTitleFromMarkdown(content) || file.name;
 
-            // The empty state is rendered *inside* an empty tab, so a document
-            // opened from it should fill that tab rather than leave a blank one
-            // behind. Re-read the tab now: the save above was async.
-            const reuseTab = reuseTabId ? get().getTabById(reuseTabId) : undefined;
-            const tabId =
-              reuseTab && !reuseTab.content && !reuseTab.sourceFileId
-                ? get().adoptFile(reuseTab.id, content, resolvedTitle, file.id, file.path)
-                : get().createTab(content, resolvedTitle, file.id, file.path);
+            const tabId = get().createTab(content, resolvedTitle, file.id, file.path);
 
             // Refresh the file explorer tree so the new file appears immediately.
             // Dynamic import avoids a static cycle between tabs-store and file-store.
@@ -102,33 +91,23 @@ export const useTabsStore = create<TabsState & TabsActions>()(
           return get().openDocument(content, { title });
         },
 
-        adoptFile: (tabId, content, title, sourceFileId, sourcePath) => {
+        adoptContent: (tabId, content) => {
           const { metadata, sections } = parseMarkdownIntoSections(content);
 
           get().updateTab(tabId, (tab) => ({
             content,
             contentHash: hashString(content),
-            title,
-            sourceFileId,
-            sourcePath,
             readingState: patch(tab.readingState, {
               sections,
               metadata,
               isInitialized: sections.length > 0,
-              currentIndex: 0,
-              readSections: new Set([0]),
-              scrollProgress: 0,
+              // The document may have been replaced by a shorter one.
+              currentIndex: Math.min(
+                tab.readingState.currentIndex,
+                Math.max(0, sections.length - 1)
+              ),
             }),
           }));
-
-          set({ activeTabId: tabId, showEmptyState: false });
-          return tabId;
-        },
-
-        createUntitledTab: () => {
-          const { untitledCounter } = get();
-          const title = untitledCounter === 0 ? 'Untitled' : `Untitled-${untitledCounter}`;
-          return get().addTab(createTab('', title), { incrementCounter: true });
         },
 
         setTabsState: (tabs: Tab[], activeTabId: string | null, showEmptyState: boolean) => {
@@ -163,37 +142,6 @@ export const useTabsStore = create<TabsState & TabsActions>()(
           }));
         },
 
-        updateTabContent: (tabId: string, content: string) => {
-          set((state) => ({
-            tabs: patchById(state.tabs, 'id', tabId, (t) => {
-              const { metadata, sections } = content
-                ? parseMarkdownIntoSections(content)
-                : { metadata: null, sections: [] };
-              return {
-                content,
-                contentHash: hashString(content),
-                title: extractTitleFromMarkdown(content),
-                // Preserve viewMode and readingMode; reset position
-                readingState: patch(t.readingState, {
-                  sections,
-                  isInitialized: sections.length > 0,
-                  currentIndex: 0,
-                  readSections: new Set([0]),
-                  scrollProgress: 0,
-                }),
-                metadata,
-              };
-            }),
-          }));
-
-          const tab = get().tabs.find((t) => t.id === tabId);
-          if (tab?.sourceFileId) {
-            updateSavedContent(tab.sourceFileId, tab.content).catch((err) =>
-              console.error('[tabs-store] Failed to persist tab content update:', err)
-            );
-          }
-        },
-
         getTabById: (tabId: string) => {
           return get().tabs.find((t) => t.id === tabId);
         },
@@ -206,44 +154,6 @@ export const useTabsStore = create<TabsState & TabsActions>()(
           return get().tabs.find((t) => t.sourceFileId === fileId);
         },
 
-        pinTab: (tabId: string) => {
-          get().updateTab(tabId, { pinned: true });
-        },
-
-        unpinTab: (tabId: string) => {
-          get().updateTab(tabId, { pinned: false });
-        },
-
-        duplicateTab: (tabId: string) => {
-          const state = get();
-          const tab = state.tabs.find((t) => t.id === tabId);
-          if (!tab) return null;
-
-          const tabIndex = state.tabs.findIndex((t) => t.id === tabId);
-          // A duplicated tab gets its own identity but no longer points at the
-          // source file — otherwise edits in the copy would write back to the
-          // original. The copy is unsaved until explicitly persisted.
-          const newTab: Tab = {
-            ...tab,
-            id: crypto.randomUUID(),
-            title: `${tab.title} (copy)`,
-            createdAt: Date.now(),
-            lastAccessedAt: Date.now(),
-            pinned: false,
-            sourceFileId: undefined,
-            sourcePath: undefined,
-            readingState: { ...tab.readingState },
-          };
-
-          set((s) => {
-            const newTabs = [...s.tabs];
-            newTabs.splice(tabIndex + 1, 0, newTab);
-            return { tabs: newTabs, activeTabId: newTab.id, showEmptyState: false };
-          });
-
-          return newTab.id;
-        },
-
         updateTabPath: (fileId: string, newPath: string, newTitle: string) => {
           set((state) => ({
             tabs: state.tabs.map((t) => {
@@ -254,18 +164,6 @@ export const useTabsStore = create<TabsState & TabsActions>()(
         },
 
         ...createBookmarkSlice(set, get, api),
-
-        toggleHeaderVisibility: () => {
-          set((state) => ({
-            isHeaderVisible: !state.isHeaderVisible,
-          }));
-        },
-
-        toggleStatusBarVisibility: () => {
-          set((state) => ({
-            isStatusBarVisible: !state.isStatusBarVisible,
-          }));
-        },
 
         initializeTabSections: () => {
           set((state) => ({
@@ -284,23 +182,12 @@ export const useTabsStore = create<TabsState & TabsActions>()(
       {
         name: STORAGE_KEY,
         storage: customTabsStorage,
-        partialize: ({
-          tabs,
-          activeTabId,
-          showEmptyState,
-          version,
-          untitledCounter,
-          isHeaderVisible,
-          isStatusBarVisible,
-        }) =>
+        partialize: ({ tabs, activeTabId, showEmptyState, version }) =>
           ({
             tabs,
             activeTabId,
             showEmptyState,
             version,
-            untitledCounter,
-            isHeaderVisible,
-            isStatusBarVisible,
           }) as unknown as PersistedTabsState,
         version: STORAGE_VERSION,
         onRehydrateStorage: () => (state, error) => {
@@ -331,23 +218,10 @@ export const useTabsStore = create<TabsState & TabsActions>()(
                 })
               )
                 .then((results) => {
-                  useTabsStore.setState((prev) => ({
-                    tabs: prev.tabs.map((t) => {
-                      const result = results.find((r) => r.tabId === t.id);
-                      if (!result?.content) return t;
-
-                      const { metadata, sections } = parseMarkdownIntoSections(result.content);
-                      return patch(t, {
-                        content: result.content,
-                        contentHash: hashString(result.content),
-                        readingState: patch(t.readingState, {
-                          sections,
-                          metadata,
-                          isInitialized: sections.length > 0,
-                        }),
-                      });
-                    }),
-                  }));
+                  const { adoptContent } = useTabsStore.getState();
+                  for (const { tabId, content } of results) {
+                    if (content) adoptContent(tabId, content);
+                  }
                 })
                 .catch((err) => {
                   console.error('[tabs-store] Tab rehydration failed:', err);

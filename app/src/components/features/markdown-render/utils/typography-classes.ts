@@ -29,7 +29,7 @@ export const PARAGRAPH_SPACING_CLASSES: Record<ParagraphSpacing, string> = {
 };
 
 export const TEXT_ALIGNMENT_CLASSES: Record<TextAlignment, string> = {
-  left: 'text-left',
+  left: 'text-start',
   justify: 'text-justify',
 };
 

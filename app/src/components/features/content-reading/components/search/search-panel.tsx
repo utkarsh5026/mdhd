@@ -120,11 +120,9 @@ const SearchPanel: React.FC<SearchPanelProps> = memo(({ className }) => {
     <div className={cn('flex flex-col flex-1 overflow-hidden', className)}>
       {/* Header */}
       <div className="px-3 py-1.5 border-b border-border/30 flex items-center gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 select-none">
-          Search
-        </span>
+        <span className="text-xs font-semibold text-muted-foreground select-none">Search</span>
         {resultCount !== null && resultCount > 0 && (
-          <span className="text-[10px] text-muted-foreground/30 tabular-nums">{resultCount}</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{resultCount}</span>
         )}
       </div>
 
@@ -142,10 +140,10 @@ const SearchPanel: React.FC<SearchPanelProps> = memo(({ className }) => {
             type="button"
             onClick={() => handleModeChange(value)}
             className={cn(
-              'text-[11px] px-2 py-0.5 rounded-md transition-colors',
+              'text-xs px-2 py-0.5 rounded-md transition-colors',
               mode === value
                 ? 'bg-accent text-foreground font-medium'
-                : 'text-muted-foreground/60 hover:text-muted-foreground'
+                : 'text-muted-foreground hover:text-muted-foreground'
             )}
           >
             {label}
@@ -155,7 +153,7 @@ const SearchPanel: React.FC<SearchPanelProps> = memo(({ className }) => {
 
       {/* Search input */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border/30">
-        <Search className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+        <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <input
           ref={inputRef}
           type="text"
@@ -165,13 +163,13 @@ const SearchPanel: React.FC<SearchPanelProps> = memo(({ className }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+          className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="p-0.5 rounded hover:bg-accent text-muted-foreground/50 hover:text-foreground transition-colors"
+            className="p-0.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -204,17 +202,17 @@ const SearchPanel: React.FC<SearchPanelProps> = memo(({ className }) => {
           />
         ) : !hasActiveTab ? (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-            <Search className="w-4 h-4 text-muted-foreground/20" />
-            <p className="text-[11px] text-muted-foreground/40">No document open</p>
+            <Search className="w-4 h-4 text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">No document open</p>
           </div>
         ) : docSearch.query.length < 2 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-            <Search className="h-5 w-5 text-muted-foreground/20" strokeWidth={1.5} />
-            <p className="text-[11px] text-muted-foreground/40">Type to search in document</p>
+            <Search className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+            <p className="text-xs text-muted-foreground">Type to search in document</p>
           </div>
         ) : docSearch.results.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-            <p className="text-[11px] text-muted-foreground/50">
+            <p className="text-xs text-muted-foreground">
               No results for{' '}
               <span className="text-foreground/60 font-medium">
                 &ldquo;{docSearch.query}&rdquo;

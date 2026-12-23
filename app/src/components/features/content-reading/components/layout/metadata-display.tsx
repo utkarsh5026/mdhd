@@ -1,11 +1,9 @@
-import React, { memo } from 'react';
-
-import { cn } from '@/lib/utils';
 import type { MarkdownMetadata } from '@/services/section/parsing';
 
 interface MetadataDisplayProps {
   metadata: MarkdownMetadata;
-  className?: string;
+  /** Title already on the page, so the same words aren't shown twice. */
+  shownTitle?: string;
 }
 
 type MetadataValue = string | number | boolean | string[] | number[] | object | null | undefined;
@@ -18,81 +16,45 @@ const formatKey = (key: string): string => {
     .trim();
 };
 
-const isArrayLike = (value: MetadataValue): value is string[] | number[] => {
-  return Array.isArray(value);
-};
+/** Longest value shown. Front matter sometimes carries whole paragraphs. */
+const MAX_VALUE = 160;
 
-const toStringArray = (value: MetadataValue): string[] => {
-  if (isArrayLike(value)) return value.map(String);
-  if (typeof value === 'string') return value.split(',').map((s) => s.trim());
-  return [];
-};
-
-const renderValue = (value: MetadataValue): React.ReactNode => {
-  if (value === null || value === undefined) return null;
+const formatValue = (value: MetadataValue): string => {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'number') return value.toLocaleString();
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object' && !Array.isArray(value)) {
-    return JSON.stringify(value);
-  }
-  return String(value);
+  const text = Array.isArray(value)
+    ? value.map((item) => (typeof item === 'object' ? JSON.stringify(item) : item)).join(', ')
+    : typeof value === 'object'
+      ? JSON.stringify(value)
+      : String(value);
+  return text.length > MAX_VALUE ? `${text.slice(0, MAX_VALUE).trimEnd()}…` : text;
 };
 
-const MetadataDisplay: React.FC<MetadataDisplayProps> = memo(({ metadata, className }) => {
+/** The document's front matter, set small above the first section. */
+const MetadataDisplay: React.FC<MetadataDisplayProps> = ({ metadata, shownTitle }) => {
   const entries = Object.entries(metadata).filter(
-    ([, value]) => value !== null && value !== undefined && value !== ''
+    ([key, value]) =>
+      value !== null &&
+      value !== undefined &&
+      value !== '' &&
+      !(key === 'title' && value === shownTitle)
   );
-
   if (entries.length === 0) return null;
 
-  const title = metadata.title as string | undefined;
-  const otherEntries = entries.filter(([key]) => key !== 'title');
-
   return (
-    <div className={cn('mb-4 pb-3 border-b border-border/20', className)}>
-      {title && <h1 className="text-lg font-medium text-foreground/85 mb-2">{title}</h1>}
-
-      {otherEntries.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground/60">
-          {otherEntries.map(([key, value]) => {
-            const typedValue = value as MetadataValue;
-            const arrayValue = toStringArray(typedValue);
-            const isArray =
-              isArrayLike(typedValue) ||
-              (typeof typedValue === 'string' && typedValue.includes(','));
-
-            if (isArray && arrayValue.length > 0) {
-              return (
-                <div key={key} className="flex items-center gap-1.5">
-                  <span className="text-muted-foreground/40">{formatKey(key)}:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {arrayValue.map((item, idx) => (
-                      <span
-                        key={`${key}-${idx}`}
-                        className="px-1.5 py-0.5 rounded bg-muted/20 text-muted-foreground/50"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            }
-
-            return (
-              <span key={key} className="inline-flex items-center gap-1">
-                <span className="text-muted-foreground/40">{formatKey(key)}:</span>
-                <span className="text-muted-foreground/60">{renderValue(typedValue)}</span>
-              </span>
-            );
-          })}
+    <dl
+      dir="auto"
+      className="mb-8 flex flex-wrap gap-x-6 gap-y-1 border-b-3 border-line pr-6 pb-5 text-base"
+    >
+      {entries.map(([key, value]) => (
+        <div key={key} className="flex min-w-0 max-w-full gap-1.5">
+          <dt className="shrink-0 text-muted-foreground">{formatKey(key)}</dt>
+          <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
+            {formatValue(value as MetadataValue)}
+          </dd>
         </div>
-      )}
-    </div>
+      ))}
+    </dl>
   );
-});
-
-MetadataDisplay.displayName = 'MetadataDisplay';
+};
 
 export default MetadataDisplay;

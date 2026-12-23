@@ -39,7 +39,7 @@ const InlineCodeStyleSettings: React.FC = () => {
 
       {/* Appearance */}
       <div className="space-y-1.5">
-        <div className="text-[10px] text-muted-foreground/60 px-0.5">Appearance</div>
+        <div className="text-xs text-muted-foreground px-0.5">Appearance</div>
         <StyleOptionGroup
           options={STYLE_OPTIONS}
           value={inlineCodeStyle}
@@ -48,12 +48,12 @@ const InlineCodeStyleSettings: React.FC = () => {
             const previewClass = STYLE_OPTIONS.find((o) => o.value === value)!.previewClass;
             return (
               <div className="flex flex-col items-center gap-1.5 py-2">
-                <span className={cn('px-1.5 py-0.5 text-[9px] font-mono rounded', previewClass)}>
+                <span className={cn('px-1.5 py-0.5 text-xs font-mono rounded', previewClass)}>
                   x
                 </span>
                 <span
                   className={cn(
-                    'text-[10px] font-medium',
+                    'text-xs font-medium',
                     isSelected ? 'text-foreground' : 'text-muted-foreground'
                   )}
                 >
@@ -67,7 +67,7 @@ const InlineCodeStyleSettings: React.FC = () => {
 
       {/* Shape */}
       <div className="space-y-1.5">
-        <div className="text-[10px] text-muted-foreground/60 px-0.5">Shape</div>
+        <div className="text-xs text-muted-foreground px-0.5">Shape</div>
         <StyleOptionGroup
           options={SHAPE_OPTIONS}
           value={inlineCodeShape}
@@ -78,14 +78,14 @@ const InlineCodeStyleSettings: React.FC = () => {
               <div className="flex flex-col items-center gap-1.5 py-2 text-xs font-medium">
                 <span
                   className={cn(
-                    'px-1.5 py-0.5 text-[9px] font-mono',
+                    'px-1.5 py-0.5 text-xs font-mono',
                     SHAPE_PREVIEW_BASE[inlineCodeStyle],
                     radius
                   )}
                 >
                   abc
                 </span>
-                <span className="text-[10px]">{label}</span>
+                <span className="text-xs">{label}</span>
               </div>
             );
           }}

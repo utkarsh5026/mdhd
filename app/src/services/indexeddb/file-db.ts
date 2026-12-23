@@ -489,19 +489,22 @@ class FileStorageDB extends BaseDB {
    * @throws {Error} If the cursor request fails.
    */
   private async getAllFileMetadata(): Promise<
-    Pick<StoredFile, 'id' | 'name' | 'path' | 'size' | 'contentHash'>[]
+    Pick<StoredFile, 'id' | 'name' | 'path' | 'size' | 'contentHash' | 'createdAt'>[]
   > {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const transaction = db.transaction([FILES_STORE], 'readonly');
       const request = transaction.objectStore(FILES_STORE).openCursor();
-      const results: Pick<StoredFile, 'id' | 'name' | 'path' | 'size' | 'contentHash'>[] = [];
+      const results: Pick<
+        StoredFile,
+        'id' | 'name' | 'path' | 'size' | 'contentHash' | 'createdAt'
+      >[] = [];
 
       request.onsuccess = (event) => {
         const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result;
         if (cursor) {
-          const { id, name, path, size, contentHash } = cursor.value as StoredFile;
-          results.push({ id, name, path, size, contentHash });
+          const { id, name, path, size, contentHash, createdAt } = cursor.value as StoredFile;
+          results.push({ id, name, path, size, contentHash, createdAt });
           cursor.continue();
         } else {
           resolve(results);
@@ -553,6 +556,7 @@ class FileStorageDB extends BaseDB {
         type: 'file',
         size: file.size,
         contentHash: file.contentHash,
+        createdAt: file.createdAt,
       });
     }
 

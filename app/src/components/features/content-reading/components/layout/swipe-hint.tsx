@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useIsTouch, useLocalStorage } from '@/hooks';
+import { cn } from '@/lib/utils';
 
 const SWIPE_HINT_KEY = 'mdhd-swipe-hint-shown';
 
+/** Tells touch readers, once, that pages turn with a swipe. */
 const SwipeHint: React.FC = () => {
   const isTouch = useIsTouch();
   const { storedValue: hintShown, setValue: setHintShown } = useLocalStorage(SWIPE_HINT_KEY, false);
@@ -13,13 +14,11 @@ const SwipeHint: React.FC = () => {
   useEffect(() => {
     if (!isTouch || hintShown) return;
 
-    // Show after a brief delay
     const showTimer = setTimeout(() => setVisible(true), 500);
-    // Auto-dismiss
     const hideTimer = setTimeout(() => {
       setVisible(false);
       setHintShown(true);
-    }, 3000);
+    }, 4000);
 
     return () => {
       clearTimeout(showTimer);
@@ -30,15 +29,15 @@ const SwipeHint: React.FC = () => {
   if (!isTouch || hintShown) return null;
 
   return (
-    <div
-      className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-full bg-card/90 backdrop-blur-sm border border-border/30 shadow-md transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}
+    <p
+      className={cn(
+        'pointer-events-none absolute bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-xl border-3 border-line bg-tab px-5 py-2.5 text-base font-bold whitespace-nowrap transition duration-300',
+        visible ? 'opacity-100' : 'translate-y-6 opacity-0'
+      )}
     >
-      <ChevronLeft className="h-4 w-4 text-muted-foreground animate-pulse" />
-      <span className="text-xs text-muted-foreground select-none">Swipe to navigate</span>
-      <ChevronRight className="h-4 w-4 text-muted-foreground animate-pulse" />
-    </div>
+      Swipe to turn the page
+    </p>
   );
 };
 
-SwipeHint.displayName = 'SwipeHint';
 export default SwipeHint;

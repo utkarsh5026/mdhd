@@ -30,9 +30,7 @@ const ListStyleSettings: React.FC = () => {
 
       {/* Unordered */}
       <div className="space-y-1.5">
-        <div className="text-[10px] text-muted-foreground px-0.5 uppercase tracking-wide">
-          Unordered
-        </div>
+        <div className="text-xs text-muted-foreground px-0.5 ">Unordered</div>
         <StyleOptionGroup
           options={UL_OPTIONS}
           value={unorderedListMarker}
@@ -42,7 +40,7 @@ const ListStyleSettings: React.FC = () => {
             return (
               <div className="flex flex-col items-center gap-0.5 py-2 text-xs font-medium">
                 <span className="text-sm font-bold text-primary/80 leading-none">{preview}</span>
-                <span className="text-[10px]">{label}</span>
+                <span className="text-xs">{label}</span>
               </div>
             );
           }}
@@ -51,9 +49,7 @@ const ListStyleSettings: React.FC = () => {
 
       {/* Ordered */}
       <div className="space-y-1.5">
-        <div className="text-[10px] text-muted-foreground px-0.5 uppercase tracking-wide">
-          Ordered
-        </div>
+        <div className="text-xs text-muted-foreground px-0.5 ">Ordered</div>
         <StyleOptionGroup
           options={OL_OPTIONS}
           value={orderedListMarker}
@@ -63,7 +59,7 @@ const ListStyleSettings: React.FC = () => {
             return (
               <div className="flex flex-col items-center gap-0.5 py-2 text-xs font-medium">
                 <span className="text-sm font-bold text-primary/80 leading-none">{preview}</span>
-                <span className="text-[10px]">{label}</span>
+                <span className="text-xs">{label}</span>
               </div>
             );
           }}

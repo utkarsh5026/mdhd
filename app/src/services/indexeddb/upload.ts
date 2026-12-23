@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 
+import { saveDocument } from '@/services/files/save-content';
 import { convertToMarkdown, DocumentConversionError, isImportable } from '@/services/import';
 import { sha256 } from '@/utils/hash';
 
@@ -25,8 +26,8 @@ const MAX_DIRECTORY_DEPTH = 10;
 const MAX_FILE_COUNT = 1000;
 
 /**
- * Filters a list of `File` objects to only those MDHD can read — markdown plus
- * every format `@/services/import` has a converter for (`.docx`, `.html`).
+ * Sifts a folder's files down to the kinds MDHD recognises, leaving behind the
+ * images, lock files and caches that live next to them.
  *
  * @param files - The raw file list to filter.
  * @returns A new array containing only importable files.
@@ -99,7 +100,7 @@ function getStoragePath(file: File, basePath: string, filename: string): string 
  * @param warnings - Shared collector for non-fatal conversion notes, summarized
  *   by the caller once the whole batch is done.
  * @returns The stored record, or `null` when the file was skipped (too large,
- *   unreadable, or a duplicate path).
+ *   empty, unreadable, or already present in the uploaded folder).
  */
 async function importFile(
   file: File,
@@ -133,39 +134,49 @@ async function importFile(
 
   conversionWarnings.forEach((warning) => warnings.add(warning));
 
-  const path = getStoragePath(file, basePath, filename);
+  if (!markdown.trim()) {
+    toast.info(`"${file.name}" is empty`);
+    return null;
+  }
 
-  return fileStorageDB.addFile({
+  const path = getStoragePath(file, basePath, filename);
+  const contentHash = await sha256(markdown);
+
+  const added = await fileStorageDB.addFile({
     name: filename,
     path,
     parentPath: getParentPath(path),
     content: markdown,
     size: markdown.length,
-    contentHash: await sha256(markdown),
+    contentHash,
   });
+  if (added || file.webkitRelativePath) return added;
+
+  // Something by that name is on the shelf. If it is the same document hand
+  // that one back; if it isn't, keep both rather than quietly dropping the new.
+  const existing = await fileStorageDB.getFileByPath(path);
+  return existing?.contentHash === contentHash ? existing : saveDocument(markdown, filename);
 }
 
 /**
  * Reads, converts, hashes, and persists a list of files to IndexedDB in parallel batches.
  *
- * Files in a format MDHD cannot read are silently ignored; Word (`.docx`) and
- * HTML files are converted to markdown by `@/services/import` and stored under
- * a `.md` name. Files exceeding `MAX_FILE_SIZE` are skipped with a warning
+ * Every file is tried, whatever it is called: `@/services/import` converts it to
+ * markdown, and one that turns out not to be text is reported in a toast. Files exceeding `MAX_FILE_SIZE` are skipped with a warning
  * toast. Each batch of up to 10 files is processed with `Promise.allSettled` so
  * a single failure doesn't abort the rest.
  *
  * @async
- * @param files - The browser `File` objects to upload.
+ * @param sourceFiles - The browser `File` objects to upload.
  * @param basePath - Optional path prefix prepended to every resolved file path.
  * @param onProgress - Optional callback invoked after each file is processed.
  * @returns An array of successfully stored `StoredFile` records.
  */
 export async function processFileUpload(
-  files: File[],
+  sourceFiles: File[],
   basePath: string = '',
   onProgress?: UploadProgressCallback
 ): Promise<StoredFile[]> {
-  const mdFiles = filterImportableFiles(files);
   const storedFiles: StoredFile[] = [];
   const warnings = new Set<string>();
 
@@ -188,15 +199,16 @@ export async function processFileUpload(
       processedCount++;
 
       onProgress?.({
-        total: mdFiles.length,
+        total: sourceFiles.length,
         processed: processedCount,
-        currentFile: processedCount < mdFiles.length ? mdFiles[processedCount]?.name || '' : '',
+        currentFile:
+          processedCount < sourceFiles.length ? sourceFiles[processedCount]?.name || '' : '',
       });
     }
   };
 
-  for (let i = 0; i < mdFiles.length; i += BATCH_SIZE) {
-    const batch = mdFiles.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < sourceFiles.length; i += BATCH_SIZE) {
+    const batch = sourceFiles.slice(i, i + BATCH_SIZE);
 
     const batchResults = await Promise.allSettled(
       batch.map((file) => importFile(file, basePath, warnings))
@@ -206,8 +218,8 @@ export async function processFileUpload(
   }
 
   onProgress?.({
-    total: mdFiles.length,
-    processed: mdFiles.length,
+    total: sourceFiles.length,
+    processed: sourceFiles.length,
     currentFile: '',
   });
 
@@ -267,17 +279,20 @@ export async function processDirectoryUpload(
   fileList: FileList | File[],
   onProgress?: UploadProgressCallback
 ): Promise<{ files: StoredFile[]; directories: StoredDirectory[] }> {
-  const mdFiles = filterImportableFiles(Array.from(fileList as Iterable<File>));
+  const sourceFiles = filterImportableFiles(Array.from(fileList as Iterable<File>));
 
-  if (mdFiles.length === 0) {
+  if (sourceFiles.length === 0) {
+    toast.info('Nothing to read in that folder', {
+      description: 'MDHD looks for documents, plain text and source code.',
+    });
     return { files: [], directories: [] };
   }
 
-  const filePaths = mdFiles.map((file) => getFilePath(file));
+  const filePaths = sourceFiles.map((file) => getFilePath(file));
   const dirPaths = extractDirectoryPaths(filePaths);
   const directories = await ensureDirectories(dirPaths);
 
-  const files = await processFileUpload(mdFiles, '', onProgress);
+  const files = await processFileUpload(sourceFiles, '', onProgress);
   return { files, directories };
 }
 

@@ -37,6 +37,8 @@ export interface FileTreeNode {
   size?: number;
   /** Hash of the file's content, used to spot stale search entries. Files only. */
   contentHash?: string;
+  /** When the file was added, in ms since the epoch. Files only. */
+  createdAt?: number;
 }
 
 /**

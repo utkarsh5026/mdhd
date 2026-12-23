@@ -101,9 +101,7 @@ const TypographySelector: React.FC = () => {
       />
 
       <div className="space-y-3">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium">
-          Spacing
-        </p>
+        <p className="text-xs text-muted-foreground font-medium">Spacing</p>
         <div className="space-y-2.5">
           <LabeledSelect
             label="Letters"
@@ -127,9 +125,7 @@ const TypographySelector: React.FC = () => {
       </div>
 
       <div className="border-t border-border/10 pt-3 space-y-3">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium">
-          Text
-        </p>
+        <p className="text-xs text-muted-foreground font-medium">Text</p>
         <div className="space-y-2.5">
           <LabeledSelect
             label="Alignment"

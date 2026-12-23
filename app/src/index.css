@@ -3,38 +3,77 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/*
+ * Bookshelf's two looks. Everything is flat colour and thick ink outlines: a
+ * page lies on a coloured desk, and the only shadows are more pages.
+ *
+ * `--background` is the page. The desk, the outline and the spine colours have
+ * names of their own because no shadcn token means those things.
+ */
+:root {
+  --desk: #ffc145;
+  --line: #16130f;
+  --cyan: #25c5f3;
+  --tab: #ffe0a0;
+  --code: #e4f7fd;
+  --link: #0a56c4;
+  --mark: #ff5468;
+
+  --background: #ffffff;
+  --foreground: #16130f;
+  --card: #ffffff;
+  --card-foreground: #16130f;
+  --popover: #ffffff;
+  --popover-foreground: #16130f;
+  --primary: #d42840;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe0a0;
+  --secondary-foreground: #16130f;
+  --muted: #fff3d6;
+  --muted-foreground: #5d5548;
+  --accent: #ffe0a0;
+  --accent-foreground: #16130f;
+  --destructive: #d42840;
+  --border: #16130f;
+  --input: #16130f;
+  --ring: #0a56c4;
+  --chart-1: #25c5f3;
+  --chart-2: #ff8a7a;
+  --chart-3: #ff9f45;
+  --chart-4: #8fd6a4;
+  --chart-5: #c9b6ff;
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+:root.dark {
+  --desk: #0c3947;
+  --line: #ffc145;
+  --cyan: #0d6f8a;
+  --tab: #154a5a;
+  --code: #123846;
+  --link: #7fdcff;
+  --mark: #ff5468;
+
+  --background: #0a2630;
+  --foreground: #fdf3dc;
+  --card: #0a2630;
+  --card-foreground: #fdf3dc;
+  --popover: #0a2630;
+  --popover-foreground: #fdf3dc;
+  --primary: #ff7585;
+  --primary-foreground: #1d0508;
+  --secondary: #154a5a;
+  --secondary-foreground: #fdf3dc;
+  --muted: #123846;
+  --muted-foreground: #b3c4c4;
+  --accent: #154a5a;
+  --accent-foreground: #fdf3dc;
+  --destructive: #ff7585;
+  --border: #ffc145;
+  --input: #ffc145;
+  --ring: #ffffff;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -42,6 +81,13 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-desk: var(--desk);
+  --color-line: var(--line);
+  --color-cyan: var(--cyan);
+  --color-tab: var(--tab);
+  --color-code: var(--code);
+  --color-link: var(--link);
+  --color-mark: var(--mark);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -65,103 +111,95 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  /* Monospace/Code fonts - using variable font versions where available */
-  --font-type-mono: 'Source Code ProVariable', 'Fira CodeVariable', monospace;
-  --font-source-code-pro: 'Source Code ProVariable', 'Source Code Pro', monospace;
-  --font-fira-code: 'Fira CodeVariable', 'Fira Code', monospace;
-  --font-cascadia-code: 'Cascadia Code', monospace;
+  --font-ui: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-family: 'GeistVariable', 'Geist', sans-serif;
+    @apply bg-desk text-foreground;
+    font-family: var(--font-ui);
+    text-rendering: optimizeLegibility;
   }
-}
 
-/* Thin minimal scrollbar — visible only on hover */
-::-webkit-scrollbar {
-  width: 1px;
-  height: 1px;
-}
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 9999px;
-  transition: background 0.2s;
-}
-
-*:hover::-webkit-scrollbar-thumb {
-  background: oklch(from var(--border) l c h / 40%);
+  ::selection {
+    background: var(--cyan);
+    color: var(--foreground);
+  }
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: var(--muted-foreground) transparent;
 }
 
-*:hover {
-  scrollbar-color: oklch(from var(--border) l c h / 40%) transparent;
-}
-
-/* Utility: hide scrollbar entirely */
-.scrollbar-none {
+/* Hides a scrollbar where the content itself shows there is more. */
+@utility scrollbar-none {
   scrollbar-width: none;
-}
 
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
-/* Add this for better streaming animation performance */
-.prose-chat * {
-  will-change: auto;
-}
-
-/* Improve animation smoothness */
-@keyframes gentlePulse {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
-.streaming-cursor {
-  animation: gentlePulse 1.5s ease-in-out infinite;
+/*
+ * Moving between the shelf, a book and the two modes.
+ *
+ * `book` is on the chosen spine while the shelf is up and on the page while
+ * reading, so the browser carries one into the other. See `lib/transition.ts`.
+ */
+:root[data-transition='book'] .vt-book {
+  view-transition-name: book;
 }
 
-/* Fade-in animations for tab transitions */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+::view-transition-group(book) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1);
+  z-index: 1;
+}
+
+::view-transition-old(book),
+::view-transition-new(book) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+  overflow: clip;
+  animation-duration: 260ms;
+}
+
+:root[data-transition='mode']::view-transition-old(root),
+:root[data-transition='mode']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 200ms ease-in-out;
-}
-
-.animate-fade-in-fast {
-  animation: fadeIn 150ms ease-in-out;
 }

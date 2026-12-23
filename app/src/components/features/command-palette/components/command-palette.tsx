@@ -50,28 +50,28 @@ const PaletteRow: React.FC<{
     {item.kind === 'file' ? (
       <div className="flex items-center gap-2.5 min-w-0">
         {item.isRecent ? (
-          <Clock className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+          <Clock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         ) : (
-          <FileText className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+          <FileText className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         )}
         <span className="text-sm text-foreground truncate shrink-0">{item.name}</span>
-        <span className="text-[11px] text-muted-foreground/40 truncate min-w-0">
+        <span className="text-xs text-muted-foreground truncate min-w-0">
           <HighlightedPath path={item.path} positions={item.positions} />
         </span>
       </div>
     ) : (
       <div className="min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Text className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+          <Text className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <span className="text-sm text-foreground truncate flex-1">{item.hit.fileName}</span>
           {item.hit.matchCount !== undefined && item.hit.matchCount > 1 && (
-            <span className="text-[10px] text-muted-foreground/40 tabular-nums shrink-0">
+            <span className="text-xs text-muted-foreground tabular-nums shrink-0">
               {item.hit.matchCount}
             </span>
           )}
         </div>
         {item.hit.excerpt && (
-          <p className="mt-0.5 pl-6 text-xs text-muted-foreground/70 truncate">
+          <p className="mt-0.5 pl-6 text-xs text-muted-foreground truncate">
             {item.hit.excerpt.snippet.slice(0, item.hit.excerpt.matchStart)}
             <mark className="bg-primary/18 text-foreground rounded-[3px] px-0.5">
               {item.hit.excerpt.snippet.slice(
@@ -90,7 +90,7 @@ const PaletteRow: React.FC<{
 );
 
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/35 select-none">
+  <div className="px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground select-none">
     {children}
   </div>
 );
@@ -168,21 +168,21 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChange }) =
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
-        <DialogOverlay className="bg-background/70 backdrop-blur-sm" />
+        <DialogOverlay />
 
         <DialogPrimitive.Content
           aria-label="Command palette"
           className={cn(
             'fixed top-[12%] left-1/2 -translate-x-1/2 z-50',
             'w-[calc(100%-2rem)] max-w-xl',
-            'bg-background border border-border/60 rounded-2xl',
-            'shadow-[0_8px_40px_-8px_rgba(0,0,0,0.4)]',
+            'bg-background border-3 border-line rounded-2xl',
             'animate-in fade-in slide-in-from-top-3 duration-200',
             'flex flex-col max-h-[70vh] overflow-hidden'
           )}
         >
+          <DialogPrimitive.Title className="sr-only">Go to a file</DialogPrimitive.Title>
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border/50">
-            <Search className="h-4 w-4 text-muted-foreground/70 shrink-0" />
+            <Search className="h-4 w-4 text-muted-foreground shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -190,15 +190,15 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChange }) =
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
 
           <div ref={listRef} role="listbox" className="flex-1 overflow-y-auto min-h-0 p-1.5">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                <Search className="h-7 w-7 text-muted-foreground/25" strokeWidth={1.5} />
-                <p className="text-sm text-muted-foreground/50">
+                <Search className="h-7 w-7 text-muted-foreground" strokeWidth={1.5} />
+                <p className="text-sm text-muted-foreground">
                   {query.trim() ? `No matches for “${query.trim()}”` : 'No documents yet'}
                 </p>
               </div>
@@ -219,14 +219,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChange }) =
           </div>
 
           <div className="px-4 py-2 border-t border-border/40 flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground/40">
+            <span className="text-xs text-muted-foreground">
               {isLoadingContent ? 'Searching documents…' : 'Searches file names, prose and code'}
             </span>
             <div className="flex items-center gap-1">
               {['↑↓', '↵', 'esc'].map((key) => (
                 <kbd
                   key={key}
-                  className="text-[10px] px-1.5 py-0.5 rounded border border-border/50 bg-muted/50 text-muted-foreground/50 font-mono"
+                  className="text-xs px-1.5 py-0.5 rounded border border-border/50 bg-muted/50 text-muted-foreground font-mono"
                 >
                   {key}
                 </kbd>

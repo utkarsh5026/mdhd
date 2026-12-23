@@ -82,11 +82,11 @@ const fontImports: Record<FontFamily, () => Promise<void>> = {
     await import('@fontsource/vollkorn/700.css');
   },
   literata: async () => {
-    await import('@fontsource/literata/300.css');
-    await import('@fontsource/literata/400.css');
-    await import('@fontsource/literata/500.css');
-    await import('@fontsource/literata/600.css');
-    await import('@fontsource/literata/700.css');
+    await import('@fontsource-variable/literata');
+    await import('@fontsource-variable/literata/wght-italic.css');
+  },
+  gabarito: async () => {
+    await import('@fontsource-variable/gabarito');
   },
   'atkinson-hyperlegible': async () => {
     await import('@fontsource/atkinson-hyperlegible/400.css');

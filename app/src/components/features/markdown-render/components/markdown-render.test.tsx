@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, waitFor } from '@testing-library/react';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DocumentLinkProvider } from '../index';
 import MarkdownRender from './markdown-render';
@@ -72,5 +72,47 @@ describe('MarkdownRender document links', () => {
     const { container } = render(<MarkdownRender markdown={'[x](javascript:alert(1))'} />);
 
     expect(container.querySelector('a')?.hasAttribute('href')).toBe(false);
+  });
+});
+
+describe('MarkdownRender HTML and images', () => {
+  beforeAll(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    );
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
+  it('shows HTML tables and hidden details, but never scripts or styles', async () => {
+    const { container } = render(
+      <MarkdownRender
+        markdown={
+          '<table><tr><td>cell</td></tr></table>\n\n<details><summary>More</summary>inside</details>\n\n<script>bad()</script>\n\n<style>p{}</style>\n\n<img src="x" onerror="bad()">'
+        }
+      />
+    );
+
+    await waitFor(() => expect(container.querySelector('td')?.textContent).toBe('cell'), {
+      timeout: 4000,
+    });
+    expect(container.querySelector('details')?.textContent).toContain('inside');
+    expect(container.textContent).not.toContain('bad()');
+    expect(container.textContent).not.toContain('p{}');
+    expect(container.innerHTML).not.toContain('onerror');
+  });
+
+  it('gives an image a figure only when it has the paragraph to itself', () => {
+    const { container } = render(
+      <MarkdownRender markdown={'![alone](a.png)\n\n![one](b.png) ![two](c.png)'} />
+    );
+
+    expect(container.querySelectorAll('figure')).toHaveLength(1);
+    expect(container.querySelector('p figure')).toBeNull();
+    expect(container.querySelectorAll('p img')).toHaveLength(2);
   });
 });

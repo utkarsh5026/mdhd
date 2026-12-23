@@ -9,11 +9,11 @@ import { useMarkdownStyleStore } from '@/components/features/markdown-style/stor
 import {
   getThemeBackground,
   useCodeDisplaySettingsStore,
-  useCodeThemeStore,
   useReadingSettingsStore,
 } from '@/components/features/settings';
 import type { CodeDisplaySettings } from '@/components/features/settings/store/code-display-settings';
 import type { ThemeKey } from '@/components/features/settings/store/code-theme';
+import { useThemeMode } from '@/components/shared/theme/store/theme-store';
 import { BottomSheet, BottomSheetContent, BottomSheetTitle } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import ExportContextMenu from '@/components/ui/export-context-menu';
@@ -26,9 +26,9 @@ import type { TextSizeScale } from '../../utils/text-size-classes';
 import CodeMirrorDisplay from './codemirror-display';
 
 const CODE_BLOCK_CONTAINER_CLASSES = {
-  rounded: { wrapper: 'rounded-2xl', inner: 'rounded-2xl' },
-  sharp: { wrapper: 'rounded-none', inner: 'rounded-none' },
-  bordered: { wrapper: 'rounded-xl border border-border/40', inner: 'rounded-xl' },
+  rounded: { wrapper: 'rounded-xl border-3 border-line', inner: 'rounded-lg' },
+  sharp: { wrapper: 'border-3 border-line', inner: '' },
+  bordered: { wrapper: 'rounded-xl', inner: 'rounded-xl' },
 } as const;
 
 const CODE_FONT_SIZES: Record<TextSizeScale, string> = {
@@ -79,12 +79,12 @@ const CodeFullscreenSheet: React.FC<CodeFullscreenSheetProps> = ({
         {language && (
           <div className="flex items-center justify-center gap-1.5 text-muted-foreground mt-1">
             <LanguageIcon language={language} className="w-4 h-4" />
-            <span className="text-sm font-medium lowercase tracking-wide">{language}</span>
+            <span className="text-sm font-medium lowercase ">{language}</span>
           </div>
         )}
 
         <div
-          className="mt-4 overflow-x-auto rounded-2xl border border-border/40 font-fira-code max-w-3xl mx-auto"
+          className="mt-4 overflow-x-auto rounded-2xl border-3 border-line"
           style={{ backgroundColor }}
         >
           <div className="p-5">
@@ -122,9 +122,9 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
   const wrapperRef = useRef<HTMLDivElement>(null);
   const codeBlockRef = useRef<HTMLDivElement>(null);
 
-  const match = /language-(\w+)/.exec(className ?? '');
+  const match = /language-([\w+#-]+)/.exec(className ?? '');
   const language = match ? match[1] : '';
-  const { selectedTheme } = useCodeThemeStore();
+  const selectedTheme = useThemeMode();
   const { settings: displaySettings } = useCodeDisplaySettingsStore();
   const textSizeScale = useReadingSettingsStore((s) => s.typography.textSizeScale);
   const codeBlockContainerStyle = useMarkdownStyleStore((s) => s.settings.codeBlockContainerStyle);
@@ -209,16 +209,17 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
       <ExportContextMenu title={language ? `${language} block` : 'Code block'} items={exportItems}>
         <div
           ref={wrapperRef}
-          className={cn(
-            'my-8 relative font-fira-code no-swipe shadow-background/50 border-none',
-            containerClasses.wrapper
-          )}
+          data-wide
+          data-keys
+          className={cn('relative my-7 no-swipe', containerClasses.wrapper)}
         >
           {/* Language Label */}
           {displaySettings.showLanguageLabel && language && (
-            <div className="absolute top-2 left-3 z-10 flex items-center gap-1.5 text-muted-foreground/70 select-none">
+            <div className="absolute top-2 left-3 z-10 flex items-center gap-1.5 text-muted-foreground select-none">
               <LanguageIcon language={language} className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-medium lowercase tracking-wide">{language}</span>
+              <span className="font-(family-name:--font-ui) text-sm font-bold lowercase">
+                {language}
+              </span>
             </div>
           )}
 
@@ -230,7 +231,8 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
             onClick={openSheet}
             aria-label="Expand code block"
             title="Expand"
-            className="absolute top-2 right-12 z-10 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl cursor-pointer h-8 w-8 px-0"
+            style={{ backgroundColor }}
+            className="absolute top-2 right-12 z-10 h-8 w-8 px-0"
           >
             <Maximize2 className="w-4 h-4 text-muted-foreground" />
           </Button>
@@ -242,7 +244,8 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
             onClick={copyToClipboard}
             aria-label="Copy code"
             title="Copy"
-            className="absolute top-2 right-2 z-10 gap-2 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl cursor-pointer h-8 px-3"
+            style={{ backgroundColor }}
+            className="absolute top-2 right-2 z-10 gap-2 h-8 px-3"
           >
             <div className="relative">
               <Copy
@@ -257,7 +260,7 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
                 className={cn(
                   'absolute inset-0 w-4 h-4 transition-all duration-300',
                   copiedCode !== null
-                    ? 'opacity-100 scale-100 rotate-0 text-green-600'
+                    ? 'opacity-100 scale-100 rotate-0 text-link'
                     : 'opacity-0 scale-0 -rotate-90'
                 )}
               />
@@ -267,7 +270,11 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
           {/* Code Content */}
           <div
             ref={codeBlockRef}
-            className={cn('overflow-hidden p-4', containerClasses.inner)}
+            className={cn(
+              'overflow-hidden px-1 pb-1',
+              displaySettings.showLanguageLabel && language ? 'pt-9' : 'pt-1',
+              containerClasses.inner
+            )}
             style={{ backgroundColor }}
             onClick={handleCodeClick}
           >

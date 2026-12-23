@@ -8,6 +8,9 @@ interface LinkRenderProps extends ComponentPropsWithoutRef<'a'> {
   children?: React.ReactNode;
 }
 
+const LINK_CLASSES =
+  'text-link underline decoration-2 underline-offset-3 hover:decoration-4 [overflow-wrap:anywhere]';
+
 /** Schemes the renderer will emit an `href` for. Anything else is stripped. */
 const SAFE_URL_PATTERN = /^(https?:\/\/|mailto:|#)/i;
 
@@ -54,13 +57,7 @@ const LinkRender: React.FC<LinkRenderProps> = ({ children, ...props }) => {
     };
 
     return (
-      <a
-        {...rest}
-        href={href}
-        title={title ?? href}
-        onClick={handleClick}
-        className="text-primary hover:underline"
-      >
+      <a {...rest} href={href} title={title ?? href} onClick={handleClick} className={LINK_CLASSES}>
         {children}
       </a>
     );
@@ -76,7 +73,7 @@ const LinkRender: React.FC<LinkRenderProps> = ({ children, ...props }) => {
       href={safeHref}
       title={title}
       onClick={onClick}
-      className="text-primary hover:underline"
+      className={LINK_CLASSES}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
       aria-label={children ? undefined : (title ?? 'Link')}

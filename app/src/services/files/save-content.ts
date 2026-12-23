@@ -83,22 +83,24 @@ export async function saveDocument(content: string, filename?: string): Promise<
   const base = importedBase || deriveNameFromMarkdown(content) || generateRandomName();
   const extension = importedExtension || DEFAULT_EXTENSION;
 
-  const { name, path } = await uniqueRootPath(base, extension);
   const contentHash = await sha256(content);
 
-  const file = await fileStorageDB.addFile({
-    name,
-    path,
-    parentPath: ROOT,
-    content,
-    size: new Blob([content]).size,
-    contentHash,
-  });
-
-  if (!file) {
-    throw new Error(`Failed to save document: path collision at ${path}`);
+  // Documents added together can be offered the same free name. Only one gets
+  // it, so the others ask again.
+  for (let i = 0; i < MAX_NAME_ATTEMPTS; i++) {
+    const { name, path } = await uniqueRootPath(base, extension);
+    const file = await fileStorageDB.addFile({
+      name,
+      path,
+      parentPath: ROOT,
+      content,
+      size: new Blob([content]).size,
+      contentHash,
+    });
+    if (file) return file;
   }
-  return file;
+
+  throw new Error(`Failed to save document: no free name for ${base}${extension}`);
 }
 
 /**

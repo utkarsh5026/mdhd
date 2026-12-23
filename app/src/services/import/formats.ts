@@ -1,4 +1,4 @@
-import { CODE_EXTENSION_LIST, detectCodeLanguage } from './code-languages';
+import { detectCodeLanguage } from './code-languages';
 import type { ImportFormat } from './types';
 
 /**
@@ -8,31 +8,55 @@ import type { ImportFormat } from './types';
  * `.docx` covers both Microsoft Word and Google Docs — Docs' "Download → Word"
  * export produces a standard OOXML `.docx`. Google Docs can also export
  * markdown directly, which lands in the `markdown` pass-through.
- *
- * Legacy `.doc` (the pre-2007 binary format) is deliberately absent: it is a
- * completely different container that mammoth cannot read. Word and Docs both
- * open it and can re-save as `.docx`.
  */
 const EXTENSION_FORMATS: Readonly<Record<string, ImportFormat>> = {
   '.md': 'markdown',
   '.markdown': 'markdown',
+  '.mdown': 'markdown',
+  '.mkd': 'markdown',
+  '.mdx': 'markdown',
   '.docx': 'docx',
+  '.docm': 'docx',
+  '.dotx': 'docx',
+  '.doc': 'doc',
+  '.dot': 'doc',
+  '.odt': 'odt',
+  '.ott': 'odt',
+  '.rtf': 'rtf',
   '.html': 'html',
   '.htm': 'html',
+  '.xhtml': 'html',
+  '.csv': 'table',
+  '.tsv': 'table',
+  '.txt': 'text',
+  '.text': 'text',
+  '.rst': 'text',
+  '.org': 'text',
+  '.adoc': 'text',
+  '.asciidoc': 'text',
+  '.nfo': 'text',
+  '.log': 'log',
+  '.srt': 'log',
+  '.vtt': 'log',
 };
 
-/**
- * Value for the `accept` attribute of a file `<input>`, covering every format
- * this service can import.
- *
- * Source files are listed by extension rather than by MIME type — browsers
- * report most of them as `text/plain` or, for the ones they don't know,
- * an empty string.
- */
-export const IMPORT_ACCEPT_ATTRIBUTE = [
-  ...Object.keys(EXTENSION_FORMATS),
-  ...CODE_EXTENSION_LIST,
-].join(',');
+/** Extension-less files that are prose by long convention. */
+const TEXT_FILENAMES = new Set([
+  'readme',
+  'license',
+  'licence',
+  'copying',
+  'changelog',
+  'changes',
+  'history',
+  'news',
+  'notice',
+  'authors',
+  'contributors',
+  'contributing',
+  'install',
+  'todo',
+]);
 
 /**
  * Extracts the lower-cased extension from a filename, including the leading dot.
@@ -54,19 +78,24 @@ export function getExtension(filename: string): string {
  * wants. To read markup as code, rename it (`page.html` → `page.xml`).
  *
  * @param filename - A bare filename or full path.
- * @returns The matching {@link ImportFormat}, or `null` when the extension is
- *   not one MDHD can read.
+ * @returns The matching {@link ImportFormat}, or `null` when the name alone
+ *   doesn't say. That is not a refusal: `convertToMarkdown` then looks at the
+ *   bytes, and opens the file if they turn out to be text.
  */
 export function detectFormat(filename: string): ImportFormat | null {
   const known = EXTENSION_FORMATS[getExtension(filename)];
   if (known) return known;
+  if (detectCodeLanguage(filename) !== null) return 'code';
 
-  return detectCodeLanguage(filename) === null ? null : 'code';
+  const basename = (filename.split('/').pop() ?? filename).toLowerCase();
+  return TEXT_FILENAMES.has(basename) ? 'text' : null;
 }
 
 /**
- * Whether a file can be imported — i.e. it is markdown or a format with a
- * converter.
+ * Whether a filename is of a kind MDHD recognises.
+ *
+ * Only for sifting a whole folder, where lock files and caches should be left
+ * behind. A file someone picked by hand is always tried, whatever it is called.
  *
  * @param filename - A bare filename or full path.
  */
@@ -80,9 +109,10 @@ export function isImportable(filename: string): boolean {
  * Used so a converted `Q3 Report.docx` is stored — and later renamed, shared,
  * and synced — as `Q3 Report.md`.
  *
- * Source files keep their original extension and gain `.md` on top
- * (`main.rs` → `main.rs.md`): the language stays visible in the file tree, and
- * the `main.rs` / `main.py` of a mixed-language directory don't collide.
+ * Source files, and files of a kind MDHD doesn't know, keep their original
+ * extension and gain `.md` on top (`main.rs` → `main.rs.md`): the language stays
+ * visible in the file tree, and the `main.rs` / `main.py` of a mixed-language
+ * directory don't collide.
  *
  * @param filename - The source filename.
  * @returns The filename with a `.md` extension.
@@ -90,6 +120,7 @@ export function isImportable(filename: string): boolean {
 export function toMarkdownFilename(filename: string): string {
   const ext = getExtension(filename);
   if (ext === '.md') return filename;
-  if (!ext || detectFormat(filename) === 'code') return `${filename}.md`;
+  const format = detectFormat(filename);
+  if (!ext || format === 'code' || format === null) return `${filename}.md`;
   return `${filename.slice(0, -ext.length)}.md`;
 }

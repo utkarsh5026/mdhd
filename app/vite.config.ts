@@ -84,8 +84,8 @@ export default defineConfig(({ mode }) => {
           name: 'MDHD - Markdown Reader',
           short_name: 'MDHD',
           description: 'Distraction-free markdown reading experience',
-          theme_color: '#000000',
-          background_color: '#000000',
+          theme_color: '#ffc145',
+          background_color: '#ffc145',
           display: 'standalone',
           orientation: 'any',
           start_url: '/',
@@ -102,11 +102,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // `json` covers `themes.json`, which the theme picker fetches at
-          // runtime — without it the extended themes vanish offline. The
-          // generated `manifest.webmanifest` is added by the plugin itself, so
+          // The generated `manifest.webmanifest` is added by the plugin itself, so
           // it is deliberately not globbed here.
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
           // The `vendor` chunk is just over Workbox's 2 MiB default. Leaving it
           // unprecached is not an option: MDHD is offline-first, and an app
           // shell that cannot boot without the network defeats that. Raised
@@ -174,6 +172,11 @@ export default defineConfig(({ mode }) => {
               // loaded `codemirror` bundle below.
               if (id.includes('/@codemirror/legacy-modes/')) {
                 return undefined;
+              }
+              // The HTML parser for markdown with HTML in it, loaded on demand
+              // by `use-raw-html`.
+              if (/\/(rehype-raw|hast-util-raw|hast-util-(from|to)-parse5|parse5)\//.test(id)) {
+                return 'raw-html';
               }
               if (id.includes('/codemirror/') || id.includes('/@codemirror/')) {
                 return 'codemirror';

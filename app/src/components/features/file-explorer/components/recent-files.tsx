@@ -39,18 +39,18 @@ const RecentFileItem: React.FC<{
     }}
   >
     {isSelected && <div className="absolute left-0 inset-y-1 w-0.5 bg-primary/60 rounded-r-full" />}
-    <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground/45" aria-hidden />
+    <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
     <span
       className={cn(
         'text-xs truncate flex-1 transition-colors',
         isSelected
           ? 'text-foreground/80 font-medium'
-          : 'text-muted-foreground/60 group-hover:text-foreground/75'
+          : 'text-muted-foreground group-hover:text-foreground/75'
       )}
     >
       {entry.name}
     </span>
-    <span className="text-[10px] text-muted-foreground/30 shrink-0 group-hover:text-muted-foreground/45 transition-colors tabular-nums">
+    <span className="text-xs text-muted-foreground shrink-0 group-hover:text-muted-foreground transition-colors tabular-nums">
       {timeAgo(entry.accessedAt)}
     </span>
   </div>
@@ -86,9 +86,7 @@ const RecentFilesSection: React.FC<RecentFilesSectionProps> = memo(
     return (
       <div className="border-b border-border/25">
         <div className="flex items-center gap-1.5 px-3 py-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/35 select-none">
-            Recent
-          </span>
+          <span className="text-xs font-semibold text-muted-foreground select-none">Recent</span>
         </div>
         <div className="pb-1">
           {recentFiles.map((entry) => (

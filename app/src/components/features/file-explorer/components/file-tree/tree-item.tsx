@@ -55,20 +55,20 @@ export const TreeItem: React.FC<TreeItemProps> = (props) => {
       )}
 
       {isFile ? (
-        <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground/45" aria-hidden />
+        <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
       ) : (
         <>
           <ChevronRight
             className={cn(
-              'h-3 w-3 shrink-0 transition-transform duration-150 text-muted-foreground/35',
+              'h-3 w-3 shrink-0 transition-transform duration-150 text-muted-foreground',
               props.isExpanded && 'rotate-90',
               !(node.children && node.children.length > 0) && 'invisible'
             )}
           />
           {props.isExpanded ? (
-            <FolderOpen className="h-3.5 w-3.5 text-amber-400/75 shrink-0" />
+            <FolderOpen className="h-3.5 w-3.5 text-mark/75 shrink-0" />
           ) : (
-            <Folder className="h-3.5 w-3.5 text-muted-foreground/45 group-hover:text-amber-400/65 shrink-0 transition-colors" />
+            <Folder className="h-3.5 w-3.5 text-muted-foreground group-hover:text-mark/65 shrink-0 transition-colors" />
           )}
         </>
       )}
@@ -79,7 +79,7 @@ export const TreeItem: React.FC<TreeItemProps> = (props) => {
           isFile
             ? isSelected
               ? 'text-foreground font-medium'
-              : 'text-muted-foreground/75 group-hover:text-foreground/85'
+              : 'text-muted-foreground group-hover:text-foreground/85'
             : 'text-foreground/75 group-hover:text-foreground/95 font-medium'
         )}
       >

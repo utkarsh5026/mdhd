@@ -40,6 +40,11 @@ const CODE_EXTENSIONS: Readonly<Record<string, string>> = {
   // Data and config
   '.json': 'json',
   '.jsonc': 'json',
+  '.json5': 'json',
+  '.jsonl': 'json',
+  '.ndjson': 'json',
+  '.ipynb': 'json',
+  '.geojson': 'json',
   '.yaml': 'yaml',
   '.yml': 'yaml',
   '.toml': 'toml',
@@ -126,6 +131,14 @@ const CODE_EXTENSIONS: Readonly<Record<string, string>> = {
   '.tf': 'properties',
   '.diff': 'diff',
   '.patch': 'diff',
+  '.tex': 'latex',
+  '.bib': 'latex',
+  '.bat': 'powershell',
+  '.cmd': 'powershell',
+  '.astro': 'html',
+  '.svg': 'xml',
+  '.plist': 'xml',
+  '.rss': 'xml',
 };
 
 /**
@@ -148,9 +161,6 @@ const CODE_FILENAMES: Readonly<Record<string, string>> = {
   '.bashrc': 'shell',
   '.zshrc': 'shell',
 };
-
-/** Every extension this module recognizes, for building `accept` attributes. */
-export const CODE_EXTENSION_LIST: readonly string[] = Object.keys(CODE_EXTENSIONS);
 
 /**
  * Human-readable names for language ids whose display form is not just the id
@@ -180,6 +190,7 @@ const LANGUAGE_LABELS: Readonly<Record<string, string>> = {
   powershell: 'PowerShell',
   ocaml: 'OCaml',
   vb: 'Visual Basic',
+  latex: 'LaTeX',
   properties: 'Config',
   cmake: 'Make / CMake',
   diff: 'Diff',

@@ -24,7 +24,7 @@ const LocalExcerpt: React.FC<{ hit: FileSearchHit }> = ({ hit }) => {
   const { snippet, matchStart, matchLength } = hit.excerpt;
 
   return (
-    <p className="mt-1 text-xs leading-relaxed text-muted-foreground/80 wrap-break-word line-clamp-2 pl-5.5">
+    <p className="mt-1 text-xs leading-relaxed text-muted-foreground wrap-break-word line-clamp-2 pl-5.5">
       {snippet.slice(0, matchStart)}
       <mark className="bg-primary/18 text-foreground font-medium rounded-[3px] px-0.5">
         {snippet.slice(matchStart, matchStart + matchLength)}
@@ -62,8 +62,8 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
     if (query.length < 2) {
       return (
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-          <Search className="h-5 w-5 text-muted-foreground/20" strokeWidth={1.5} />
-          <p className="text-[11px] text-muted-foreground/40">Type to search across all files</p>
+          <Search className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+          <p className="text-xs text-muted-foreground">Type to search across all files</p>
         </div>
       );
     }
@@ -71,8 +71,8 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
     if (isLoading) {
       return (
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-          <Loader2 className="h-4 w-4 text-muted-foreground/40 animate-spin" />
-          <p className="text-[11px] text-muted-foreground/40">Searching…</p>
+          <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />
+          <p className="text-xs text-muted-foreground">Searching…</p>
         </div>
       );
     }
@@ -80,7 +80,7 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
     if (error) {
       return (
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-          <p className="text-[11px] text-destructive/70">{error}</p>
+          <p className="text-xs text-destructive/70">{error}</p>
         </div>
       );
     }
@@ -88,7 +88,7 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
     if (results.length === 0) {
       return (
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-          <p className="text-[11px] text-muted-foreground/50">
+          <p className="text-xs text-muted-foreground">
             No results for{' '}
             <span className="text-foreground/60 font-medium">&ldquo;{query}&rdquo;</span>
           </p>
@@ -113,17 +113,17 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
           >
             {/* File info */}
             <div className="flex items-center gap-2 min-w-0">
-              <FileText className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+              <FileText className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <span className="text-sm font-medium text-foreground truncate flex-1">
                 {result.fileName}
               </span>
               {result.matchCount !== undefined && result.matchCount > 1 && (
-                <span className="text-[10px] text-muted-foreground/40 tabular-nums shrink-0">
+                <span className="text-xs text-muted-foreground tabular-nums shrink-0">
                   {result.matchCount}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[10px] text-muted-foreground/40 truncate pl-5.5">
+            <p className="mt-0.5 text-xs text-muted-foreground truncate pl-5.5">
               {result.filePath}
             </p>
 
@@ -132,7 +132,7 @@ const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = memo(
             ) : (
               // Server headlines arrive as HTML with <mark> spans already applied.
               <p
-                className="mt-1 text-xs leading-relaxed text-muted-foreground/80 wrap-break-word line-clamp-2 pl-5.5 [&_mark]:bg-primary/18 [&_mark]:text-foreground [&_mark]:font-medium [&_mark]:rounded-[3px] [&_mark]:px-0.5"
+                className="mt-1 text-xs leading-relaxed text-muted-foreground wrap-break-word line-clamp-2 pl-5.5 [&_mark]:bg-primary/18 [&_mark]:text-foreground [&_mark]:font-medium [&_mark]:rounded-[3px] [&_mark]:px-0.5"
                 dangerouslySetInnerHTML={{ __html: result.headline ?? '' }}
               />
             )}

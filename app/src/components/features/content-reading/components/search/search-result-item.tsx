@@ -47,7 +47,7 @@ const SearchResultItem: React.FC<SearchResultItemProps> = memo(
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={cn(
-              'text-[9px] font-bold tracking-wide shrink-0 px-1 py-px rounded',
+              'text-xs font-bold shrink-0 px-1 py-px rounded',
               sectionLevel === 1
                 ? 'text-foreground/80 bg-foreground/10'
                 : sectionLevel === 2
@@ -61,7 +61,7 @@ const SearchResultItem: React.FC<SearchResultItemProps> = memo(
             {sectionTitle}
           </span>
           {matchType === 'title' && (
-            <span className="text-[10px] px-1.5 py-px rounded-full shrink-0 font-medium bg-primary/12 text-primary/80">
+            <span className="text-xs px-1.5 py-px rounded-full shrink-0 font-medium bg-primary/12 text-primary/80">
               title
             </span>
           )}
@@ -69,7 +69,7 @@ const SearchResultItem: React.FC<SearchResultItemProps> = memo(
 
         {/* Snippet (content matches only) */}
         {matchType === 'content' && (
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground/80 break-words line-clamp-2">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground break-words line-clamp-2">
             {before}
             <mark className="bg-primary/18 text-foreground font-medium not-italic rounded-[3px] px-0.5">
               {match}

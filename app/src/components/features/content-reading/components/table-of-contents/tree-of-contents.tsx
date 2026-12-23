@@ -130,7 +130,9 @@ const TreeNode = memo<TreeNodeProps>(
     onSelect,
   }) => {
     const isExpanded = expandedIds.has(node.id);
-    const hasChildren = node.children.length > 0;
+    // The tree lists a title again as its own first child. Once is enough here.
+    const children = node.children.filter((child) => child.id !== node.id);
+    const hasChildren = children.length > 0;
     const isActive = node.id === currentIndex;
     const isRead = readSections.has(node.id);
 
@@ -151,7 +153,7 @@ const TreeNode = memo<TreeNodeProps>(
         {/* Children - render if expanded and has children */}
         {hasChildren && isExpanded && (
           <div>
-            {node.children.map((child) => (
+            {children.map((child) => (
               <TreeNode
                 key={child.id}
                 node={child}
@@ -239,12 +241,13 @@ const TreeNodeButton = memo<TreeNodeButtonProps>(
       <button
         style={{ paddingLeft: `${paddingLeft}px` }}
         className={cn(
-          'group w-full text-left pr-3 py-1.5 rounded-md text-xs',
+          'group w-full text-left pr-3 py-2 rounded-lg text-base',
           'flex items-center gap-1.5',
-          'transition-all duration-150',
-          isActive && 'bg-primary/10 text-primary font-medium',
-          !isActive && isRead && showProgress && 'text-muted-foreground/70',
-          !isActive && !isRead && 'text-foreground/70 hover:bg-accent/40 hover:text-foreground'
+          'transition-colors duration-150',
+          !isActive && 'hover:bg-accent',
+          isActive && 'bg-cyan text-foreground font-bold',
+          !isActive && isRead && showProgress && 'text-muted-foreground',
+          !isActive && !isRead && 'text-foreground'
         )}
         onClick={handleButtonClick}
       >
@@ -256,20 +259,20 @@ const TreeNodeButton = memo<TreeNodeButtonProps>(
           >
             <ChevronRight
               className={cn(
-                'h-2.5 w-2.5 text-muted-foreground/50 transition-transform duration-200',
+                'h-4 w-4 text-muted-foreground transition-transform duration-200',
                 isExpanded && 'rotate-90'
               )}
             />
           </span>
         ) : (
-          <span className="w-3.5" />
+          <span className="w-5" />
         )}
 
         {/* Hierarchical number */}
         <span
           className={cn(
-            'text-[10px] min-w-4 tabular-nums',
-            isActive ? 'text-primary/60' : 'text-muted-foreground/40'
+            'min-w-5 tabular-nums',
+            isActive ? 'text-foreground' : 'text-muted-foreground'
           )}
         >
           {node.localIndex}.

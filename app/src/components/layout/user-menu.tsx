@@ -53,8 +53,8 @@ const UserMenu = () => {
     return (
       <Button
         variant="outline"
-        size="sm"
-        className="gap-2 text-xs h-9 rounded-full px-3 border-border/60 hover:border-border hover:bg-accent/50 transition-all"
+        className="bg-transparent max-sm:size-11 max-sm:p-0!"
+        aria-label="Sign in with Google"
         onClick={() => {
           window.location.href = getOAuthUrl('google');
         }}
@@ -70,7 +70,7 @@ const UserMenu = () => {
       <DropdownMenuTrigger asChild>
         <button
           className={cn(
-            'relative h-6 w-6 rounded-full overflow-hidden',
+            'relative size-11 rounded-full border-3 border-line overflow-hidden',
             'ring-2 ring-transparent hover:ring-primary/40 transition-all duration-200',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
             'active:scale-95'

@@ -9,6 +9,12 @@ import type { MarkdownMetadata, MarkdownSection } from '@/services/section/parsi
 
 import ReadingTabContext from '../context/reading-tab-context';
 
+// Selectors have to return the same empty value every time. A fresh one looks
+// like a change to React, which renders again, forever.
+const NO_SECTIONS: MarkdownSection[] = [];
+const NO_BOOKMARKS: Bookmark[] = [];
+const NONE_READ = new Set<number>();
+
 /** Looks up the reading state for a given tab from the store state snapshot. */
 function findReadingState(s: TabsState, tabId: string) {
   return selectTabById(s, tabId)?.readingState;
@@ -53,7 +59,7 @@ export function useReadingTabId(): string {
  * Subscribes to the navigation scalars for the current tab.
  *
  * @hook
- * @returns `{ currentIndex, isTransitioning, readingMode }`.
+ * @returns `{ currentIndex, readingMode }`.
  */
 export function useReadingNavigation() {
   const tabId = useReadingTabId();
@@ -62,7 +68,6 @@ export function useReadingNavigation() {
       const rs = findReadingState(s, tabId);
       return {
         currentIndex: rs?.currentIndex ?? 0,
-        isTransitioning: rs?.isTransitioning ?? false,
         readingMode: (rs?.readingMode ?? 'card') as 'card' | 'scroll',
       };
     })
@@ -77,7 +82,7 @@ export function useReadingNavigation() {
  */
 export function useReadingSections(): MarkdownSection[] {
   const tabId = useReadingTabId();
-  return useTabsStore((s) => findReadingState(s, tabId)?.sections ?? []);
+  return useTabsStore((s) => findReadingState(s, tabId)?.sections ?? NO_SECTIONS);
 }
 
 /**
@@ -109,7 +114,7 @@ export function useReadingContent() {
  */
 export function useReadingProgress(): Set<number> {
   const tabId = useReadingTabId();
-  return useTabsStore((s) => findReadingState(s, tabId)?.readSections ?? new Set<number>());
+  return useTabsStore((s) => findReadingState(s, tabId)?.readSections ?? NONE_READ);
 }
 
 /**
@@ -201,7 +206,7 @@ export function useReadingActions() {
  * Provides core reading actions for a specific tab by ID.
  *
  * Suitable for use outside of `ReadingTabContext` (e.g. sidebar, tab bar).
- * Exposes `changeSection` (with 200 ms transition), `markSectionAsRead`,
+ * Exposes `changeSection`, `markSectionAsRead`,
  * `updateCurrentIndex`, and `handleScrollProgress`.
  *
  * @hook
@@ -216,7 +221,7 @@ export function useReadingActions() {
  */
 export function useReadingBookmarks(): Bookmark[] {
   const tabId = useReadingTabId();
-  return useTabsStore((s) => findReadingState(s, tabId)?.bookmarks ?? []);
+  return useTabsStore((s) => findReadingState(s, tabId)?.bookmarks ?? NO_BOOKMARKS);
 }
 
 /**
@@ -309,18 +314,10 @@ export function useReadingActionsById(tabId: string) {
       const rs = getTabReadingState(tabId);
       if (!rs || !isValidIndex(rs, newIndex)) return;
 
-      updateTabReadingState(tabId, { isTransitioning: true });
-
-      setTimeout(() => {
-        const freshRs = getTabReadingState(tabId);
-        if (!freshRs) return;
-
-        updateTabReadingState(tabId, {
-          currentIndex: newIndex,
-          readSections: withSectionMarked(freshRs.readSections, newIndex),
-          isTransitioning: false,
-        });
-      }, 200);
+      updateTabReadingState(tabId, {
+        currentIndex: newIndex,
+        readSections: withSectionMarked(rs.readSections, newIndex),
+      });
     },
     [tabId, updateTabReadingState]
   );

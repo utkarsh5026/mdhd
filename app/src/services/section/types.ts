@@ -14,6 +14,8 @@ export type MarkdownSection = {
   content: string;
   level: HeadingLevel;
   wordCount: number;
+  /** Lines inside fenced code blocks, which take time to read but aren't words. */
+  codeLines?: number;
   startLine: number;
   endLine: number;
 };

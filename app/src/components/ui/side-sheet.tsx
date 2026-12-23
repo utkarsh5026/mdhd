@@ -64,7 +64,7 @@ const SideSheet: React.FC<SideSheetProps> = ({
       {/* Backdrop */}
       <div
         className={cn(
-          'fixed inset-0 bg-background/80 z-40 transition-opacity duration-300 ease-in-out',
+          'fixed inset-0 bg-[#16130f]/55 z-40 transition-opacity duration-300 ease-in-out',
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         )}
         onClick={() => onOpenChange(false)}
@@ -75,7 +75,7 @@ const SideSheet: React.FC<SideSheetProps> = ({
       <div
         className={cn(
           'fixed top-0 right-0 z-50 h-full w-full',
-          'bg-background shadow-2xl border-l border-border',
+          'bg-background border-l-3 border-line',
           'transform transition-transform duration-300 ease-out will-change-transform',
           open ? 'translate-x-0' : 'translate-x-full',
           SIZE_CLASSES[size],
@@ -100,17 +100,17 @@ export const SideSheetHeader: React.FC<SideSheetHeaderProps> = memo(
   ({ children, onClose, className }) => (
     <div
       className={cn(
-        'border-b border-border/20 px-4 py-3 shrink-0 flex items-center justify-between',
+        'border-b-3 border-line px-4 py-3 shrink-0 flex items-center justify-between',
         className
       )}
     >
       <div className="flex items-center gap-2 min-w-0">{children}</div>
       <button
         onClick={onClose}
-        className="w-7 h-7 rounded-md flex items-center justify-center shrink-0 text-muted-foreground/50 hover:text-foreground hover:bg-accent/40 transition-colors"
+        className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
         aria-label="Close"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="h-5 w-5" />
       </button>
     </div>
   )
