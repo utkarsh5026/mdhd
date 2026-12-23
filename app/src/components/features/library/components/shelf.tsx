@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { type Book, fitTitle, spineColors, spineHeight, spineWidth } from '../hooks/book';
 import { useLibraryStore } from '../store/library-store';
 import styles from './library.module.css';
+import ShelfCard from './shelf-card';
 
 /** Font size of a spine title and the room one Latin letter takes, in px. */
 const TITLE_SIZE = 18;
@@ -101,7 +102,7 @@ interface ShelfProps {
   onOpen: () => void;
 }
 
-/** The row of spines. */
+/** The row of spines, with a card at the end of it adding them up. */
 const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen }) => {
   const { newIds, select } = useLibraryStore();
   const { isPhone } = useMobile();
@@ -123,7 +124,7 @@ const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen }) => {
   return (
     <section
       aria-label="Your shelf"
-      className="mx-auto flex h-[300px] w-full max-w-[1280px] items-end md:h-[384px] sm:px-[clamp(16px,4vw,48px)]"
+      className="mx-auto flex h-[300px] w-full max-w-[1280px] items-end gap-6 md:h-[384px] sm:px-[clamp(16px,4vw,48px)]"
     >
       <div
         ref={listRef}
@@ -142,6 +143,9 @@ const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen }) => {
             onPick={() => (book.id === selectedId ? onOpen() : select(book.id))}
           />
         ))}
+      </div>
+      <div className="hidden shrink-0 md:block">
+        <ShelfCard books={books} />
       </div>
     </section>
   );

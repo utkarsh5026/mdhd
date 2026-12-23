@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  Clock,
   CloudUpload,
   FileText,
   KeyRound,
@@ -73,6 +74,11 @@ export const RELEASES: Release[] = [
         title: 'A smaller logo',
         description:
           'It now sits beside the name on the home page and above the time left in a book.',
+      },
+      {
+        icon: Clock,
+        title: 'Reading time for the whole shelf',
+        description: 'On larger screens, a card on the shelf shows how much you have left to read.',
       },
     ],
   },

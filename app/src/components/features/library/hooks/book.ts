@@ -84,3 +84,31 @@ export function fitTitle(title: string, capacity: number): string {
   }
   return fitted;
 }
+
+/** What is on a shelf, added up. */
+interface ShelfSummary {
+  /** Minutes of reading left in every unfinished book. */
+  minutesLeft: number;
+  /** How many books are at each stage. */
+  counts: Record<BookStatus, number>;
+}
+
+/** Adds up a shelf: the reading left on it and how many books are at each stage. */
+export function summarizeShelf(books: readonly Book[]): ShelfSummary {
+  const counts = { new: 0, reading: 0, finished: 0 };
+  let minutesLeft = 0;
+  for (const book of books) {
+    counts[book.status] += 1;
+    // A finished book keeps its bookmark, so it would still report time left.
+    if (book.status !== 'finished') minutesLeft += book.minutesLeft;
+  }
+  return { minutesLeft, counts };
+}
+
+/** Reading time in short form: `45 min`, `2 hr 5 min`, and whole hours from ten up. */
+export function formatReadingTime(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes >= 600) return `${Math.round(minutes / 60)} hr`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} hr${rest ? ` ${rest} min` : ''}`;
+}
