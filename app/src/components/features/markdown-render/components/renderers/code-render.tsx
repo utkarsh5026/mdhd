@@ -21,6 +21,7 @@ import { useCopyToClipboard, useToggle } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { download, getNearestHeading, toFilename } from '@/utils/download';
 import { tryAsync } from '@/utils/error';
+import { hasSelectionWithin } from '@/utils/selection';
 
 import type { TextSizeScale } from '../../utils/text-size-classes';
 import CodeMirrorDisplay from './codemirror-display';
@@ -193,14 +194,7 @@ const CodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ classNam
    * sheet and discard the selection the reader just made.
    */
   const handleCodeClick = () => {
-    const selection = window.getSelection();
-    const hasSelectionInBlock =
-      selection !== null &&
-      !selection.isCollapsed &&
-      selection.anchorNode !== null &&
-      codeBlockRef.current?.contains(selection.anchorNode);
-
-    if (hasSelectionInBlock) return;
+    if (hasSelectionWithin(codeBlockRef.current)) return;
     openSheet();
   };
 

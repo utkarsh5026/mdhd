@@ -1,5 +1,5 @@
-import { render, waitFor } from '@testing-library/react';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DocumentLinkProvider } from '../index';
 import MarkdownRender from './markdown-render';
@@ -104,6 +104,36 @@ describe('MarkdownRender HTML and images', () => {
     expect(container.textContent).not.toContain('bad()');
     expect(container.textContent).not.toContain('p{}');
     expect(container.innerHTML).not.toContain('onerror');
+  });
+
+  describe('expanding a table', () => {
+    const markdown = '| Name | Site |\n| --- | --- |\n| Ada | [home](https://example.com) |';
+    afterEach(() => window.getSelection()?.removeAllRanges());
+
+    it('opens from the corner button, however small the table', () => {
+      render(<MarkdownRender markdown={markdown} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Expand table' }));
+
+      expect(screen.getByRole('dialog').querySelector('td')?.textContent).toBe('Ada');
+    });
+
+    it('opens from a click on a cell', () => {
+      render(<MarkdownRender markdown={markdown} />);
+      fireEvent.click(screen.getByText('Ada'));
+
+      expect(screen.queryByRole('dialog')).not.toBeNull();
+    });
+
+    it('stays closed for a click on a link or one that ends a selection', () => {
+      render(<MarkdownRender markdown={markdown} />);
+      fireEvent.click(screen.getByText('home'));
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      const cell = screen.getByText('Ada');
+      window.getSelection()?.selectAllChildren(cell);
+      fireEvent.click(cell);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('gives an image a figure only when it has the paragraph to itself', () => {

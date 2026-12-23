@@ -6,9 +6,10 @@ import * as XLSX from 'xlsx';
 import { BottomSheet, BottomSheetContent, BottomSheetTitle } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import ExportContextMenu from '@/components/ui/export-context-menu';
-import { useToggle } from '@/hooks';
+import { useIsTouch, useToggle } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { download, getNearestHeading, toFilename } from '@/utils/download';
+import { hasSelectionWithin } from '@/utils/selection';
 
 function extractRows(container: HTMLElement): string[][] {
   const rows = Array.from(container.querySelectorAll('tr'));
@@ -54,19 +55,30 @@ function useOverflow(ref: React.RefObject<HTMLElement | null>) {
 const TABLE_CLASSES =
   'w-full border-separate border-spacing-0 font-(family-name:--font-ui) text-[17px] leading-snug';
 
+/** Things inside a cell that answer a click themselves. */
+const INTERACTIVE_SELECTOR = 'a, button, input, summary, video, audio';
+
 /**
  * A table that keeps to its page whatever is in it.
  *
  * Wide ones scroll sideways, long ones scroll under a header that stays put,
- * and either can be opened over the whole window. Right-clicking offers PNG,
- * CSV and Excel copies.
+ * and any of them opens over the whole window from its corner button or a click,
+ * as code blocks do. Right-clicking offers PNG, CSV and Excel copies.
  */
 const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) => {
   const tableRef = useRef<HTMLTableElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { state: sheetOpen, setTrue: openSheet, set: setSheetOpen } = useToggle();
   const { isOverflowing, isAtEnd } = useOverflow(scrollRef);
+  const isTouch = useIsTouch();
   const title = () => getNearestHeading(tableRef.current) || 'Table';
+
+  /** Opens the table, unless the click was on a link or ended a text selection. */
+  const handleTableClick = (event: React.MouseEvent<HTMLTableElement>) => {
+    if ((event.target as Element).closest(INTERACTIVE_SELECTOR)) return;
+    if (hasSelectionWithin(tableRef.current)) return;
+    openSheet();
+  };
 
   const exportItems = [
     {
@@ -127,37 +139,56 @@ const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) 
   return (
     <div data-wide className="my-7">
       <ExportContextMenu title="Export table" items={exportItems}>
-        <div className="relative overflow-hidden rounded-xl border-3 border-line">
+        <div className="overflow-hidden rounded-xl border-3 border-line">
+          {/* A strip of its own, so the button never covers a column's name. */}
           <div
-            ref={scrollRef}
-            // Focusable so the keyboard can scroll it, and keeps those keys.
-            tabIndex={isOverflowing ? 0 : undefined}
-            role={isOverflowing ? 'region' : undefined}
-            aria-label={isOverflowing ? 'Table, scrollable' : undefined}
-            data-keys
             className={cn(
-              'max-h-[min(70vh,640px)] overflow-auto -outline-offset-3',
-              isOverflowing && 'no-swipe'
+              'flex items-center justify-end bg-tab px-1.5',
+              // On touch the corner itself belongs to the export menu's button.
+              isTouch ? 'h-10 pr-11' : 'h-8'
             )}
           >
-            <table {...props} ref={tableRef} className={TABLE_CLASSES} />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={openSheet}
+              aria-label="Expand table"
+              title="Expand"
+              className="h-7 w-8 px-0"
+            >
+              <Maximize2 className="h-4 w-4 text-muted-foreground" />
+            </Button>
           </div>
-          {!isAtEnd && (
-            // A torn-off edge: there are more columns this way.
+          <div className="relative">
             <div
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 border-r-8 border-dotted border-line"
-            />
-          )}
+              ref={scrollRef}
+              // Focusable so the keyboard can scroll it, and keeps those keys.
+              tabIndex={isOverflowing ? 0 : undefined}
+              role={isOverflowing ? 'region' : undefined}
+              aria-label={isOverflowing ? 'Table, scrollable' : undefined}
+              data-keys
+              className={cn(
+                'max-h-[min(70vh,640px)] overflow-auto -outline-offset-3',
+                isOverflowing && 'no-swipe'
+              )}
+            >
+              <table
+                {...props}
+                ref={tableRef}
+                onClick={handleTableClick}
+                className={TABLE_CLASSES}
+              />
+            </div>
+            {!isAtEnd && (
+              // A torn-off edge: there are more columns this way.
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 border-r-8 border-dotted border-line"
+              />
+            )}
+          </div>
         </div>
       </ExportContextMenu>
-
-      {isOverflowing && (
-        <Button variant="ghost" size="sm" className="mt-1.5" onClick={openSheet}>
-          <Maximize2 strokeWidth={2.75} />
-          Open the whole table
-        </Button>
-      )}
 
       <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <BottomSheetContent
