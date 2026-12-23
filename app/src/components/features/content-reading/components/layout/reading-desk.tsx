@@ -167,11 +167,11 @@ const ReadingDesk: React.FC<ReadingDeskProps> = ({
           {!isQuiet && (
             <aside className="sticky top-8 mr-7 hidden w-[140px] shrink-0 lg:block">
               <Mascot
-                className="w-[130px]"
+                className="w-12"
                 look={{ x: -0.9 + readShare * 1.8, y: 0.3 + readShare * 0.6 }}
                 hopKey={Math.floor((readSections.size / sections.length) * 4)}
               />
-              <p className="mt-5 text-[26px] leading-[1.1] font-extrabold">
+              <p className="mt-3 text-[26px] leading-[1.1] font-extrabold">
                 {minutesLeft(readingMinutes(sections.slice(currentIndex)))}
               </p>
             </aside>

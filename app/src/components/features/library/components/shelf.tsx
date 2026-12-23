@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-import Mascot from '@/components/shared/mascot/mascot';
 import { useMobile } from '@/hooks';
 import { cn } from '@/lib/utils';
 
@@ -100,12 +99,10 @@ interface ShelfProps {
   selectedId: string;
   /** Called when the book already picked out is pressed again. */
   onOpen: () => void;
-  /** Something is being dragged over the window. */
-  isDropping: boolean;
 }
 
-/** The row of spines, with the mascot sitting at the end of it. */
-const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen, isDropping }) => {
+/** The row of spines. */
+const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen }) => {
   const { newIds, select } = useLibraryStore();
   const { isPhone } = useMobile();
   const listRef = useRef<HTMLDivElement>(null);
@@ -126,7 +123,7 @@ const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen, isDropping }) 
   return (
     <section
       aria-label="Your shelf"
-      className="mx-auto flex h-[300px] w-full max-w-[1280px] items-end gap-6 md:h-[384px] sm:px-[clamp(16px,4vw,48px)]"
+      className="mx-auto flex h-[300px] w-full max-w-[1280px] items-end md:h-[384px] sm:px-[clamp(16px,4vw,48px)]"
     >
       <div
         ref={listRef}
@@ -145,14 +142,6 @@ const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen, isDropping }) 
             onPick={() => (book.id === selectedId ? onOpen() : select(book.id))}
           />
         ))}
-      </div>
-      <div className="hidden shrink-0 md:block">
-        <Mascot
-          className="w-[190px]"
-          look={{ x: -1 + Math.min(selectedIndex, 9) * 0.16, y: 0.5 }}
-          surprised={isDropping}
-          hopKey={Array.from(newIds).join()}
-        />
       </div>
     </section>
   );

@@ -27,7 +27,8 @@ interface MascotProps {
  *
  * It watches the pointer, glances at whatever `look` says, hops when something
  * goes well and dozes off when left alone. Purely decorative, so it is hidden
- * from assistive technology and never the only sign of anything.
+ * from assistive technology and never the only sign of anything. Always shown
+ * small, about 40 to 48px wide, so its outlines are drawn heavy to stay clear.
  */
 const Mascot: React.FC<MascotProps> = ({ className, look, surprised = false, hopKey }) => {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -92,7 +93,7 @@ const Mascot: React.FC<MascotProps> = ({ className, look, surprised = false, hop
       viewBox="0 0 200 190"
       fill="none"
       stroke="#16130f"
-      strokeWidth="6"
+      strokeWidth="9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={cn(
@@ -126,7 +127,7 @@ const Mascot: React.FC<MascotProps> = ({ className, look, surprised = false, hop
         </g>
         <path d="M88 98h24v88H88z" fill="#25c5f3" />
       </g>
-      <g stroke="var(--line)" strokeWidth="5">
+      <g stroke="var(--line)" strokeWidth="8">
         <path className={styles.snore} d="M164 20h12l-12 14h12" />
         <path className={styles.snore} d="M182 0h9l-9 11h9" />
       </g>

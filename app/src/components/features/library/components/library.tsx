@@ -34,7 +34,7 @@ interface LibraryProps {
 const Library: React.FC<LibraryProps> = ({ actions, isDropping }) => {
   const books = useBooks();
   const isReady = useIsFileStoreInitialized();
-  const { selectedId, welcome } = useLibraryStore();
+  const { selectedId, newIds, welcome } = useLibraryStore();
   const { uploadFiles } = useFileUpload();
   const { openDocument } = useTabsActions();
   const openBook = useOpenBook();
@@ -63,7 +63,16 @@ const Library: React.FC<LibraryProps> = ({ actions, isDropping }) => {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <header className="flex items-center gap-2 px-4 py-4 sm:gap-3 sm:px-[clamp(16px,4vw,48px)]">
-        <strong className="mr-auto text-[28px] leading-none font-extrabold">MDHD</strong>
+        <div className="mr-auto flex items-center gap-2.5 max-[389px]:gap-1.5">
+          <Mascot
+            className="w-9 shrink-0 max-[389px]:w-7 sm:w-10"
+            surprised={isDropping}
+            hopKey={Array.from(newIds).join()}
+          />
+          <strong className="text-[28px] leading-none font-extrabold max-[389px]:text-[22px]">
+            MDHD
+          </strong>
+        </div>
         {actions}
         <ModeToggle />
         <Button className="max-sm:px-3" onClick={addFile}>
@@ -84,12 +93,7 @@ const Library: React.FC<LibraryProps> = ({ actions, isDropping }) => {
 
       {selected && node ? (
         <>
-          <Shelf
-            books={books}
-            selectedId={selected.id}
-            onOpen={() => void openBook(selected)}
-            isDropping={isDropping}
-          />
+          <Shelf books={books} selectedId={selected.id} onOpen={() => void openBook(selected)} />
           <main className="flex-1 border-t-14 border-line bg-background px-4 pt-8 pb-12 sm:px-[clamp(16px,4vw,48px)] sm:pt-10">
             <div className="mx-auto max-w-[1184px]">
               <BookDetails
@@ -110,10 +114,7 @@ const Library: React.FC<LibraryProps> = ({ actions, isDropping }) => {
         </>
       ) : (
         <>
-          <div className="mx-auto flex h-[300px] items-end md:h-[384px]">
-            <Mascot className="w-[220px] sm:w-[280px]" surprised={isDropping} />
-          </div>
-          <main className="flex-1 border-t-14 border-line bg-background px-4 pt-10 pb-12">
+          <main className="mt-[clamp(48px,14vh,140px)] flex-1 border-t-14 border-line bg-background px-4 pt-10 pb-12">
             {isReady && (
               <div
                 className={`mx-auto flex max-w-xl flex-col items-center gap-5 text-center ${styles.details}`}

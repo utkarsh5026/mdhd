@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BookOpen,
   CloudUpload,
   FileText,
   KeyRound,
@@ -58,14 +59,20 @@ export const RELEASES: Release[] = [
     id: '2026-12-23-quiet-fullscreen',
     version: 'v1.2.1',
     date: '2026-12-23',
-    title: 'Fewer interruptions in fullscreen',
-    tagline: 'The top bar stays hidden while you read.',
+    title: 'Fewer distractions',
+    tagline: 'A smaller logo, and a fullscreen bar that stays hidden while you read.',
     highlights: [
       {
         icon: Maximize,
         title: 'The bar waits at the top edge',
         description:
           'Rest the mouse on the top edge of the page, or tap near the top on a phone, to show it.',
+      },
+      {
+        icon: BookOpen,
+        title: 'A smaller logo',
+        description:
+          'It now sits beside the name on the home page and above the time left in a book.',
       },
     ],
   },
