@@ -10,7 +10,7 @@ export const LoadingFallback: React.FC<LoadingFallbackProps> = ({ message = 'Loa
     role="status"
     className="flex h-dvh flex-col items-center justify-center gap-6 overflow-hidden bg-desk"
   >
-    <Mascot className="w-32 animate-bounce" />
+    <Mascot className="w-12 animate-bounce" />
     <span className="text-xl font-bold">{message}</span>
   </div>
 );

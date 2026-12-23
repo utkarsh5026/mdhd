@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-import Mascot from '@/components/shared/mascot/mascot';
 import { useMobile } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 import { type Book, fitTitle, spineColors, spineHeight, spineWidth } from '../hooks/book';
 import { useLibraryStore } from '../store/library-store';
 import styles from './library.module.css';
+import ShelfCard from './shelf-card';
 
 /** Font size of a spine title and the room one Latin letter takes, in px. */
 const TITLE_SIZE = 18;
@@ -100,12 +100,10 @@ interface ShelfProps {
   selectedId: string;
   /** Called when the book already picked out is pressed again. */
   onOpen: () => void;
-  /** Something is being dragged over the window. */
-  isDropping: boolean;
 }
 
-/** The row of spines, with the mascot sitting at the end of it. */
-const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen, isDropping }) => {
+/** The row of spines, with a card at the end of it adding them up. */
+const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen }) => {
   const { newIds, select } = useLibraryStore();
   const { isPhone } = useMobile();
   const listRef = useRef<HTMLDivElement>(null);
@@ -147,12 +145,7 @@ const Shelf: React.FC<ShelfProps> = ({ books, selectedId, onOpen, isDropping }) 
         ))}
       </div>
       <div className="hidden shrink-0 md:block">
-        <Mascot
-          className="w-[190px]"
-          look={{ x: -1 + Math.min(selectedIndex, 9) * 0.16, y: 0.5 }}
-          surprised={isDropping}
-          hopKey={Array.from(newIds).join()}
-        />
+        <ShelfCard books={books} />
       </div>
     </section>
   );
