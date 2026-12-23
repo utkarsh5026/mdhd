@@ -4,6 +4,7 @@ import {
   FileText,
   KeyRound,
   LibraryBig,
+  Maximize,
   Moon,
   PanelLeft,
   ScrollText,
@@ -53,6 +54,21 @@ export interface Release {
  * whenever a pull request is opened.
  */
 export const RELEASES: Release[] = [
+  {
+    id: '2026-12-23-quiet-fullscreen',
+    version: 'v1.2.1',
+    date: '2026-12-23',
+    title: 'Fewer interruptions in fullscreen',
+    tagline: 'The top bar stays hidden while you read.',
+    highlights: [
+      {
+        icon: Maximize,
+        title: 'The bar waits at the top edge',
+        description:
+          'Rest the mouse on the top edge of the page, or tap near the top on a phone, to show it.',
+      },
+    ],
+  },
   {
     id: '2026-12-23-bookshelf',
     version: 'v1.2',
