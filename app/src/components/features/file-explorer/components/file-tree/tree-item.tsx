@@ -1,27 +1,8 @@
-import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { ChevronRight, FileText, Folder, FolderOpen } from 'lucide-react';
+import React from 'react';
 
-import { useCustomIconForFile } from '@/components/features/tabs';
 import { cn } from '@/lib/utils';
 import type { FileTreeNode } from '@/services/indexeddb';
-import { generateCover } from '@/utils/notion-cover';
-
-const FileIcon: React.FC<{ node: FileTreeNode }> = ({ node }) => {
-  const customIcon = useCustomIconForFile(node.id);
-  const autoIcon = useMemo(
-    () => generateCover(node.contentHash || node.id).icon,
-    [node.contentHash, node.id]
-  );
-
-  return (
-    <span
-      className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[13px] leading-none select-none"
-      aria-hidden
-    >
-      {customIcon || autoIcon}
-    </span>
-  );
-};
 
 type TreeItemProps =
   | {
@@ -74,7 +55,7 @@ export const TreeItem: React.FC<TreeItemProps> = (props) => {
       )}
 
       {isFile ? (
-        <FileIcon node={node} />
+        <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground/45" aria-hidden />
       ) : (
         <>
           <ChevronRight

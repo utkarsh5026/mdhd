@@ -35,7 +35,7 @@ export interface FileTreeNode {
   children?: FileTreeNode[];
   content?: string; // Only for files
   size?: number;
-  /** Stable seed used for deterministic Notion-style icon/cover generation. Files only. */
+  /** Hash of the file's content, used to spot stale search entries. Files only. */
   contentHash?: string;
 }
 

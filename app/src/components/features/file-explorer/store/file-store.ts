@@ -19,7 +19,6 @@ export interface RecentFileEntry {
   id: string;
   name: string;
   path: string;
-  contentHash?: string;
   accessedAt: number;
 }
 
@@ -262,7 +261,6 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
           id: file.id,
           name: file.name,
           path: file.path,
-          contentHash: file.contentHash,
           accessedAt: Date.now(),
         };
         const { recentFiles } = get();
