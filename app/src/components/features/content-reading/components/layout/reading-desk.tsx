@@ -266,7 +266,7 @@ const ReadingDesk: React.FC<ReadingDeskProps> = ({
                       <Button
                         variant="secondary"
                         size="lg"
-                        className="ml-auto text-lg"
+                        className="ml-auto min-w-0 flex-1 sm:flex-none sm:shrink text-lg leading-tight whitespace-normal"
                         onClick={(event) => onFinish(event.currentTarget)}
                       >
                         Finish and put it back
