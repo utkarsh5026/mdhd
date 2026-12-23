@@ -66,7 +66,7 @@ const Library: React.FC<LibraryProps> = ({ actions, isDropping }) => {
         <strong className="mr-auto text-[28px] leading-none font-extrabold">MDHD</strong>
         {actions}
         <ModeToggle />
-        <Button onClick={addFile}>
+        <Button className="max-sm:px-3" onClick={addFile}>
           Add<span className="-ml-1 max-sm:hidden"> a file</span>
         </Button>
         {/* No `accept`: any text file will do, and a list would grey some out. */}
