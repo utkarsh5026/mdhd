@@ -1,169 +1,140 @@
-import { Menu } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { useSwipeable } from 'react-swipeable';
 
-import { MobileOnboarding } from '@/components/features/content-reading/components/layout';
+import { useFileStoreActions } from '@/components/features/file-explorer';
+import { Library, useLibraryStore, useOpenBook } from '@/components/features/library';
 import {
-  TabbedContentArea,
-  useHeaderVisible,
-  useStatusBarVisible,
+  InlineMarkdownViewer,
+  useActiveTab,
+  useGlobalPasteToTab,
+  usePasteTabShortcut,
+  useShowEmptyState,
   useTabsActions,
 } from '@/components/features/tabs';
 import OfflineIndicator from '@/components/shared/offline-indicator';
-import { ReactErrorBoundary } from '@/components/utils';
-import { useLocalStorage, useToggle } from '@/hooks';
-import type { StoredFile } from '@/services/indexeddb';
+import { Button } from '@/components/ui/button';
+import { LoadingFallback, ReactErrorBoundary } from '@/components/utils';
+import { useFileDrop } from '@/hooks';
+import { throwConfetti } from '@/lib/confetti';
+import { withTransition } from '@/lib/transition';
 import { migratePastesToFiles } from '@/services/indexeddb/migrate-pastes';
 import { tabSync } from '@/services/tabs';
 
-import Header from './header';
-import Sidebar, { type SidebarPosition } from './sidebar';
-import StatusBar from './status-bar';
-
-const SIDEBAR_POSITION_KEY = 'mdhd-sidebar-position';
+import ToolsDrawer from './tools-drawer';
+import UserMenu from './user-menu';
 
 const FullscreenMarkdownViewer = lazy(
   () => import('@/components/features/tabs/components/markdown/fullscreen-markdown-viewer')
 );
 
-const Homepage = () => {
-  const [fullscreenTabId, setFullscreenTabId] = useState<string | null>(null);
-  const {
-    state: mobileSidebarOpen,
-    toggle: toggleMobileSidebar,
-    setTrue: openMobileSidebar,
-    setFalse: closeMobileSidebar,
-  } = useToggle();
-  const { createTab, setActiveTab, findTabByFileId, setShowEmptyState } = useTabsActions();
-  const isHeaderVisible = useHeaderVisible();
-  const isStatusBarVisible = useStatusBarVisible();
-  const { storedValue: sidebarPosition, setValue: setSidebarPosition } =
-    useLocalStorage<SidebarPosition>(SIDEBAR_POSITION_KEY, 'left');
+/** The app: either the shelf or an open book, with the tools in a drawer. */
+const Homepage: React.FC = () => {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const activeTab = useActiveTab();
+  const showShelf = useShowEmptyState();
+  const { setShowEmptyState, updateTabReadingState } = useTabsActions();
+  const { initialize, handleDrop } = useFileStoreActions();
+  const { select, welcome } = useLibraryStore();
+  const openBook = useOpenBook();
+
+  // A tab without a file is one the old editor left behind, with nothing in it.
+  const book = !showShelf && (activeTab?.content || activeTab?.sourceFileId) ? activeTab : null;
 
   useEffect(() => {
-    migratePastesToFiles().finally(() => tabSync.start());
-  }, []);
+    migratePastesToFiles().finally(() => {
+      void initialize();
+      tabSync.start();
+    });
+  }, [initialize]);
 
-  const handleEnterFullscreen = useCallback((tabId: string) => {
-    setFullscreenTabId(tabId);
-  }, []);
+  usePasteTabShortcut();
+  useGlobalPasteToTab();
 
-  const handleExitFullscreen = useCallback(() => {
-    setFullscreenTabId(null);
-  }, []);
-
-  const edgeSwipeHandlers = useSwipeable({
-    onSwipedRight: () => {
-      if (!mobileSidebarOpen && sidebarPosition === 'left') openMobileSidebar();
-    },
-    onSwipedLeft: () => {
-      if (!mobileSidebarOpen && sidebarPosition === 'right') openMobileSidebar();
-    },
-    delta: 30,
-    trackTouch: true,
-    trackMouse: false,
+  const isDropping = useFileDrop((items) => {
+    void handleDrop(items).then((files) => {
+      if (files.length === 0) return;
+      welcome(files.map(({ id }) => id));
+      setIsFullscreen(false);
+      setShowEmptyState(true);
+    });
   });
 
-  const handleFileSelect = useCallback(
-    (file: StoredFile) => {
-      const existingTab = findTabByFileId(file.id);
+  const returnToShelf = () => {
+    if (book?.sourceFileId) select(book.sourceFileId);
+    withTransition('book', () => setShowEmptyState(true));
+  };
 
-      if (existingTab) {
-        setActiveTab(existingTab.id);
-        setShowEmptyState(false);
-      } else {
-        createTab(file.content, file.name, file.id, file.path);
-      }
+  const finish = (button: HTMLElement) => {
+    if (!book) return;
+    const { left, top, width } = button.getBoundingClientRect();
+    throwConfetti(left + width / 2, top);
+    updateTabReadingState(book.id, { isFinished: true });
+    returnToShelf();
+  };
 
-      closeMobileSidebar();
-    },
-    [createTab, setActiveTab, findTabByFileId, setShowEmptyState, closeMobileSidebar]
+  const exitFullscreen = useCallback(() => setIsFullscreen(false), []);
+
+  const toolsButton = (
+    <Button
+      variant="outline"
+      className="bg-transparent max-sm:size-11 max-sm:p-0!"
+      aria-label="Tools"
+      onClick={() => setIsToolsOpen(true)}
+    >
+      <SlidersHorizontal strokeWidth={2.75} className="size-5 sm:hidden" />
+      <span className="max-sm:hidden">Tools</span>
+    </Button>
   );
 
-  if (fullscreenTabId) {
+  if (book && isFullscreen) {
     return (
-      <Suspense
-        fallback={
-          <div className="flex h-screen items-center justify-center">
-            <div className="text-center">
-              <div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent" />
-              <p className="text-sm text-muted-foreground">Loading fullscreen view...</p>
-            </div>
-          </div>
-        }
-      >
-        <FullscreenMarkdownViewer tabId={fullscreenTabId} onExit={handleExitFullscreen} />
+      <Suspense fallback={<LoadingFallback />}>
+        <FullscreenMarkdownViewer tabId={book.id} onExit={exitFullscreen} />
       </Suspense>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-card">
+    <div className="h-dvh overflow-hidden bg-desk">
       <OfflineIndicator />
-      {isHeaderVisible && <Header />}
-      {isHeaderVisible && !mobileSidebarOpen && <MobileOnboarding />}
-
-      {isHeaderVisible && <div className="shrink-0 h-12 border-b border-border/20" />}
-      <div className="relative flex flex-1 min-h-0">
-        {/* Edge swipe detector for opening sidebar on mobile */}
-        {!mobileSidebarOpen && (
-          <div
-            {...edgeSwipeHandlers}
-            className={`fixed top-0 bottom-0 w-5 z-40 md:hidden ${sidebarPosition === 'left' ? 'left-0' : 'right-0'}`}
+      <ReactErrorBoundary>
+        {book ? (
+          <InlineMarkdownViewer
+            key={book.id}
+            tabId={book.id}
+            onEnterFullscreen={() => setIsFullscreen(true)}
+            onExit={returnToShelf}
+            onFinish={finish}
+            actions={toolsButton}
+          />
+        ) : (
+          <Library
+            isDropping={isDropping}
+            actions={
+              <>
+                <UserMenu />
+                {toolsButton}
+              </>
+            }
           />
         )}
-        {/* Mobile sidebar FAB */}
-        <button
-          onClick={toggleMobileSidebar}
-          className={`
-            md:hidden absolute bottom-4 z-40
-            ${sidebarPosition === 'left' ? 'left-4' : 'right-4'}
-            flex items-center justify-center
-            w-10 h-10 rounded-full
-            opacity-30 hover:opacity-100 active:opacity-100 active:scale-95
-            border border-transparent hover:border-foreground/10
-            hover:bg-foreground/5 hover:backdrop-blur-md
-            text-foreground/70 hover:text-foreground
-            transition-all duration-300
-          `}
-          aria-label="Toggle sidebar"
-        >
-          <Menu className="h-4 w-4" />
-        </button>
+      </ReactErrorBoundary>
 
-        {sidebarPosition === 'left' && (
-          <ReactErrorBoundary>
-            <Sidebar
-              className="border-r border-border/40"
-              onFileSelect={handleFileSelect}
-              position={sidebarPosition}
-              onPositionChange={setSidebarPosition}
-              isMobileOpen={mobileSidebarOpen}
-              onMobileClose={closeMobileSidebar}
-            />
-          </ReactErrorBoundary>
-        )}
+      <ToolsDrawer
+        open={isToolsOpen}
+        onOpenChange={setIsToolsOpen}
+        isReading={book !== null}
+        onFileSelect={({ id, name }) => void openBook({ id, title: name, status: 'reading' })}
+      />
 
-        {/* Main Content Area with Tabs */}
-        <ReactErrorBoundary>
-          <TabbedContentArea onEnterFullscreen={handleEnterFullscreen} />
-        </ReactErrorBoundary>
-
-        {sidebarPosition === 'right' && (
-          <ReactErrorBoundary>
-            <Sidebar
-              className="border-l border-border/40"
-              onFileSelect={handleFileSelect}
-              position={sidebarPosition}
-              onPositionChange={setSidebarPosition}
-              isMobileOpen={mobileSidebarOpen}
-              onMobileClose={closeMobileSidebar}
-            />
-          </ReactErrorBoundary>
-        )}
-      </div>
-
-      {isStatusBarVisible && <StatusBar />}
+      {isDropping && (
+        <div className="pointer-events-none fixed inset-3 z-300 flex items-end justify-center rounded-2xl border-4 border-dashed border-line pb-10">
+          <p className="animate-in rounded-xl border-3 border-line bg-cyan px-6 py-3 text-2xl font-extrabold duration-200 zoom-in-90">
+            Let go to put it on the shelf
+          </p>
+        </div>
+      )}
     </div>
   );
 };

@@ -7,6 +7,8 @@ import remarkGfm from 'remark-gfm';
 import { ReactErrorBoundary } from '@/components/utils/react-error-boundary';
 import { cn } from '@/lib/utils';
 
+import { useRawHtml } from '../hooks/use-raw-html';
+import { rehypeFigures } from '../utils/figures';
 import { markdownComponents } from './renderers';
 
 interface MarkdownRendererProps {
@@ -33,6 +35,8 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = memo(
       [fontFamily, fontSize, lineHeight, letterSpacing]
     );
 
+    const rawHtml = useRawHtml(markdown);
+
     return (
       <div className={cn('markdown-content', className)} style={containerStyle}>
         <ReactErrorBoundary
@@ -46,10 +50,14 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = memo(
             components={markdownComponents}
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[
+              // HTML in the text becomes elements first, so that it's sanitized too.
+              ...(rawHtml ? [rawHtml] : []),
               [
                 rehypeSanitize,
                 {
                   ...defaultSchema,
+                  // Removed with their contents, which aren't meant to be read.
+                  strip: [...(defaultSchema.strip ?? []), 'style', 'title'],
                   attributes: {
                     ...defaultSchema.attributes,
                     code: [
@@ -67,6 +75,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = memo(
               // docs are already written against) while author ids keep the
               // clobber-safe prefix.
               rehypeSlug,
+              rehypeFigures,
             ]}
           >
             {markdown}

@@ -1,11 +1,11 @@
 import { Loader2 } from 'lucide-react';
 import React, { lazy, memo, startTransition, Suspense, useState } from 'react';
 
+import ModeToggle from '@/components/shared/theme/components/mode-toggle';
 import { cn } from '@/lib/utils';
 
 const ReadingModeSelector = lazy(() => import('./reading-mode-selector'));
 const TypographySelector = lazy(() => import('./typography-selector'));
-const AppThemeSelector = lazy(() => import('./app-theme-selector'));
 const AppFontSelector = lazy(() => import('./app-font-selector'));
 const BackgroundSettings = lazy(() => import('./background-settings'));
 
@@ -24,7 +24,7 @@ interface TabConfig {
 
 const TABS: TabConfig[] = [
   { value: 'reading', label: 'Reading' },
-  { value: 'theme', label: 'Theme' },
+  { value: 'theme', label: 'Look' },
   { value: 'font', label: 'Font' },
 ];
 
@@ -50,10 +50,8 @@ const TabContent = memo(({ value, activeTab }: { value: TabValue; activeTab: Tab
         )}
         {value === 'theme' && (
           <>
+            <ModeToggle />
             <BackgroundSettings />
-            <div className="border-t border-border/20 pt-4 mt-4">
-              <AppThemeSelector />
-            </div>
           </>
         )}
         {value === 'font' && <AppFontSelector />}
@@ -82,10 +80,10 @@ const SettingsPanel: React.FC = memo(() => {
               key={tab.value}
               onClick={() => handleTabChange(tab.value)}
               className={cn(
-                'px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap',
+                'px-3 py-1.5 rounded-lg text-base font-bold transition-all whitespace-nowrap',
                 activeTab === tab.value
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-cyan border-2 border-line text-foreground '
+                  : 'border-2 border-transparent hover:bg-accent'
               )}
             >
               {tab.label}
@@ -94,7 +92,7 @@ const SettingsPanel: React.FC = memo(() => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 text-xs [&_h3]:text-sm [&_p]:text-xs [&_.text-base]:text-sm [&_.text-sm]:text-xs">
+      <div className="flex-1 overflow-y-auto px-4 py-4 text-base">
         {TABS.map((tab) => (
           <TabContent key={tab.value} value={tab.value} activeTab={activeTab} />
         ))}

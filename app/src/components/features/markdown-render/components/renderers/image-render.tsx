@@ -145,23 +145,26 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
         title={isVideo ? 'Video' : 'Image'}
         items={isVideo ? videoExportItems : imageExportItems}
       >
-        <figure ref={figureRef} className={cn('my-4', className)} style={style}>
+        <figure ref={figureRef} className={cn('my-7', className)} style={style}>
           <button
             type="button"
             onClick={openSheet}
             aria-label={`View ${isVideo ? 'video' : 'image'}: ${altText}`}
-            className="block w-full cursor-zoom-in relative min-h-48 overflow-hidden rounded-md"
+            className={cn(
+              'relative block cursor-zoom-in overflow-hidden rounded-xl border-3 border-line',
+              loaded ? 'w-fit max-w-full' : 'min-h-48 w-full max-w-xl'
+            )}
           >
             {/* Shimmer skeleton — visible while loading */}
             {!loaded && !error && (
               <div
                 className={cn(
-                  'absolute inset-0 bg-muted/60 flex flex-col items-center justify-center gap-2 rounded-md',
+                  'absolute inset-0 bg-muted flex flex-col items-center justify-center gap-2',
                   styles.shimmer
                 )}
               >
                 <LoadingIcon size={28} className="text-muted-foreground" />
-                <span className="text-xs text-muted-foreground italic max-w-[80%] truncate">
+                <span className="text-base text-muted-foreground max-w-[80%] truncate">
                   {altText}
                 </span>
               </div>
@@ -169,9 +172,9 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
 
             {/* Error overlay */}
             {error && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted/60 rounded-md">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted rounded-md">
                 <ErrorIcon size={28} />
-                <span className="text-xs italic">{errorText}</span>
+                <span className="text-base">{errorText}</span>
               </div>
             )}
 
@@ -186,7 +189,7 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
                 onLoadedData={() => setLoaded(true)}
                 onError={() => setError(true)}
                 className={cn(
-                  'max-w-full h-auto rounded-md transition-opacity duration-400',
+                  'block h-auto max-w-full transition-opacity duration-400',
                   loaded ? 'opacity-100' : 'opacity-0'
                 )}
               />
@@ -202,7 +205,7 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
                 onLoad={() => setLoaded(true)}
                 onError={() => setError(true)}
                 className={cn(
-                  'max-w-full h-auto rounded-md transition-opacity duration-400',
+                  'block h-auto max-w-full transition-opacity duration-400',
                   loaded ? 'opacity-100' : 'opacity-0'
                 )}
               />
@@ -211,7 +214,7 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
             {/* Play indicator overlay for video thumbnails */}
             {isVideo && loaded && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="bg-foreground/40 rounded-full p-2 backdrop-blur-sm">
+                <div className="bg-foreground/40 rounded-full p-2 ">
                   <PlayCircleIcon size={36} className="text-background" />
                 </div>
               </div>
@@ -220,7 +223,7 @@ const ImageRender: React.FC<React.ComponentPropsWithoutRef<'img'>> = ({
 
           {/* Inline caption: title if set, otherwise alt */}
           {(title ?? alt) && (
-            <figcaption className="text-center text-xs text-muted-foreground/60 mt-1.5 px-1">
+            <figcaption className="mt-2 font-(family-name:--font-ui) text-base text-muted-foreground">
               {title ?? alt}
             </figcaption>
           )}

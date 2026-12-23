@@ -1,14 +1,4 @@
-import {
-  BookMarked,
-  Cloud,
-  CloudOff,
-  Code,
-  Layout,
-  Monitor,
-  Palette,
-  RefreshCw,
-  Type,
-} from 'lucide-react';
+import { Cloud, CloudOff, Code, Layout, Palette, RefreshCw, Type } from 'lucide-react';
 import { memo } from 'react';
 
 import {
@@ -38,10 +28,8 @@ import { Button } from '../ui/button';
 const KEY_ICONS: Record<string, React.ReactNode> = {
   'reading-settings': <Layout className="h-3 w-3" />,
   'code-display-settings': <Code className="h-3 w-3" />,
-  'code-theme-storage': <Monitor className="h-3 w-3" />,
   'markdown-style': <Type className="h-3 w-3" />,
-  theme: <Palette className="h-3 w-3" />,
-  'bookmarked-themes': <BookMarked className="h-3 w-3" />,
+  'theme-mode': <Palette className="h-3 w-3" />,
 };
 
 const SyncIndicator = memo(() => {
@@ -88,7 +76,7 @@ const SyncIndicator = memo(() => {
       <Button
         variant="ghost"
         size="sm"
-        className="w-full h-7 text-[11px] text-muted-foreground gap-1.5 font-normal"
+        className="w-full h-7 text-xs text-muted-foreground gap-1.5 font-normal"
         onClick={handleSync}
         disabled={isSyncing || !isOnline}
       >
@@ -101,7 +89,7 @@ const SyncIndicator = memo(() => {
   return (
     <ListPopover>
       <ListPopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Sync settings">
+        <Button variant="ghost" size="icon" className="size-10" aria-label="Sync settings">
           {statusIcon}
         </Button>
       </ListPopoverTrigger>

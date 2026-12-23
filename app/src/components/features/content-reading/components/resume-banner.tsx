@@ -106,8 +106,8 @@ const ResumeBanner = memo(() => {
   const breadcrumb = path.length > 0 ? ` → ${path.join(' › ')}` : '';
 
   return (
-    <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-lg border border-border bg-background/95 px-4 py-2 shadow-md backdrop-blur">
-      <span className="text-sm">
+    <div className="absolute top-2 left-1/2 z-50 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 animate-in items-center gap-3 rounded-xl border-3 border-line bg-background px-4 py-2 duration-300 slide-in-from-top-6">
+      <span className="line-clamp-2 text-base">
         Continue at section {progress.section_index + 1}
         {targetSection?.title ? `: ${targetSection.title}` : ''}
         {breadcrumb}?

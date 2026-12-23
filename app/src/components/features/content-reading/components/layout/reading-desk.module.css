@@ -1,0 +1,45 @@
+/* The heading a section opens with is its title, and is set like one. */
+.text :global(.markdown-content) > :is(h1, h2, h3, h4, h5, h6):first-child {
+  max-width: none;
+  margin: 0 0 1.5rem;
+  font-size: clamp(34px, 4.6vw, 56px);
+  font-weight: 800;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.text[data-title='long'] :global(.markdown-content) > :is(h1, h2, h3, h4, h5, h6):first-child {
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.12;
+}
+
+/* Prose keeps to a comfortable measure; tables and code take the whole page. */
+.text :global(.markdown-content) > * {
+  max-width: var(--measure);
+}
+
+.text :global(.markdown-content) > [data-wide] {
+  max-width: none;
+}
+
+.section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+.ribbon {
+  height: calc(26px + 78px * var(--progress, 0));
+  /* The notch at the end of a ribbon. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+
+.mark {
+  animation: mark 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: top;
+}
+
+@keyframes mark {
+  from {
+    transform: scaleY(0);
+  }
+}

@@ -19,20 +19,18 @@ const PresenterNotesPanel: React.FC<PresenterNotesPanelProps> = memo(({ section,
   return (
     <div
       className={cn(
-        'border-t border-foreground/6 bg-background/90 backdrop-blur-xl',
+        'border-t border-foreground/6 bg-background ',
         'animate-in slide-in-from-bottom-2 fade-in duration-300'
       )}
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-10 py-3 sm:py-5 max-h-32 sm:max-h-48 overflow-y-auto">
-        <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-muted-foreground/50 mb-3 block">
-          Speaker Notes
-        </span>
+        <span className="text-xs font-medium text-muted-foreground mb-3 block">Speaker Notes</span>
         {notes ? (
           <div className="prose prose-sm max-w-none text-foreground/60 prose-p:text-sm prose-p:leading-relaxed prose-strong:text-foreground/70">
             <CustomMarkdownRenderer markdown={notes} />
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground/35 italic">
+          <p className="text-sm text-muted-foreground italic">
             No notes for this slide. Add notes with {'<!-- notes -->'} in your markdown.
           </p>
         )}

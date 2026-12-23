@@ -36,8 +36,8 @@ const ReleaseNotes: React.FC<ReleaseNotesProps> = ({
 }) => (
   <div className={cn('flex flex-col gap-5', className)}>
     {/* Meta */}
-    <p className="flex items-baseline gap-2 text-[11px] text-muted-foreground/40 select-none">
-      <span className="font-semibold uppercase tracking-widest">mdhd</span>
+    <p className="flex items-baseline gap-2 text-base text-muted-foreground select-none">
+      <span className="font-semibold ">mdhd</span>
       <span className="font-medium tabular-nums text-primary">{release.version}</span>
       <span aria-hidden>·</span>
       <span className="tabular-nums">{format(parseISO(release.date), 'd MMM yyyy')}</span>
@@ -45,10 +45,8 @@ const ReleaseNotes: React.FC<ReleaseNotesProps> = ({
 
     {/* Headline */}
     <div className="space-y-1.5">
-      <h2 className="text-lg font-semibold tracking-tight text-foreground text-balance">
-        {release.title}
-      </h2>
-      <p className="text-sm leading-relaxed text-muted-foreground/70 text-pretty">
+      <h2 className="text-2xl font-extrabold text-foreground text-balance">{release.title}</h2>
+      <p className="text-base leading-relaxed text-muted-foreground text-pretty">
         {release.tagline}
       </p>
     </div>
@@ -59,8 +57,8 @@ const ReleaseNotes: React.FC<ReleaseNotesProps> = ({
         <li key={title} className="flex items-start gap-3.5 py-3.5">
           <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
           <div className="min-w-0">
-            <p className="text-sm font-medium leading-snug text-foreground">{title}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground/60 text-pretty">
+            <p className="text-base font-bold leading-snug text-foreground">{title}</p>
+            <p className="mt-1 text-base leading-relaxed text-muted-foreground text-pretty">
               {description}
             </p>
           </div>

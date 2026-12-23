@@ -53,7 +53,7 @@ function LabeledSelectInner<T extends string>({
       <div className="shrink-0 min-w-0">
         <span className="text-xs text-muted-foreground">{label}</span>
         {description && (
-          <p className="text-[10px] text-muted-foreground/50 leading-tight mt-0.5">{description}</p>
+          <p className="text-xs text-muted-foreground leading-tight mt-0.5">{description}</p>
         )}
       </div>
 
@@ -72,7 +72,7 @@ function LabeledSelectInner<T extends string>({
           <span className="truncate max-w-24">{selected?.label ?? placeholder ?? 'Select…'}</span>
           <ChevronDownIcon
             className={cn(
-              'size-3 text-muted-foreground/60 shrink-0 transition-transform duration-150',
+              'size-3 text-muted-foreground shrink-0 transition-transform duration-150',
               open && 'rotate-180'
             )}
           />
@@ -158,7 +158,7 @@ function LabeledGroupSelectInner<T extends string>({
           <span className="truncate max-w-28">{selectedLabel ?? 'Select…'}</span>
           <ChevronDownIcon
             className={cn(
-              'size-3 text-muted-foreground/60 shrink-0 transition-transform duration-150',
+              'size-3 text-muted-foreground shrink-0 transition-transform duration-150',
               open && 'rotate-180'
             )}
           />

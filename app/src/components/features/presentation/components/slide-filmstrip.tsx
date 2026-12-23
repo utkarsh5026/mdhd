@@ -35,7 +35,7 @@ const SlideFilmstrip: React.FC<SlideFilmstripProps> = memo(
         <div>
           <div
             ref={scrollRef}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 overflow-x-auto scrollbar-none bg-background/70 backdrop-blur-xl border-t border-foreground/5"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 overflow-x-auto scrollbar-none bg-background border-t border-foreground/5"
           >
             {sections.map((section, i) => (
               <FilmstripThumb
@@ -82,14 +82,14 @@ const FilmstripThumb = memo(({ section, index, isActive, onSelect, ref }: Filmst
         'group relative shrink-0 rounded text-left transition-all duration-200 font-source-code-pro',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
         isActive
-          ? 'bg-primary/10 ring-1 ring-primary/25 shadow-sm shadow-primary/5'
+          ? 'bg-primary/10 ring-1 ring-primary/25 shadow-primary/5'
           : 'bg-foreground/3 ring-1 ring-foreground/6 hover:bg-foreground/6 hover:ring-foreground/10'
       )}
     >
       <div className="w-24 h-12 sm:w-28 sm:h-14 px-2 py-1.5 flex flex-col justify-between overflow-hidden">
         <p
           className={cn(
-            'text-[9px] leading-tight line-clamp-2',
+            'text-xs leading-tight line-clamp-2',
             isActive
               ? 'text-foreground font-medium'
               : 'text-foreground/50 group-hover:text-foreground/70'
@@ -99,8 +99,8 @@ const FilmstripThumb = memo(({ section, index, isActive, onSelect, ref }: Filmst
         </p>
         <span
           className={cn(
-            'text-[8px] tabular-nums self-end',
-            isActive ? 'text-primary/60' : 'text-muted-foreground/25'
+            'text-xs tabular-nums self-end',
+            isActive ? 'text-primary/60' : 'text-muted-foreground'
           )}
         >
           {index + 1}

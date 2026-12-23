@@ -1,16 +1,14 @@
-import React, { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 
 import SearchDialog from '@/components/features/content-reading/components/search/search-dialog';
 import { ExportSnippetsProvider } from '@/components/features/image-export/context/export-snippets-context';
 import { DocumentLinkProvider } from '@/components/features/markdown-render';
-import FloatingThemePicker from '@/components/shared/theme/components/floating-theme-picker';
-import { useLocalStorage, useMobile } from '@/hooks';
-import { cn } from '@/lib/utils';
 
-import { useReadingSettingsStore } from '../../settings/store/reading-settings-store';
 import TTSContext from '../context/tts-context';
 import {
+  useAnchorTracker,
   useProgressTracker,
+  useReadingBookmarks,
   useReadingContent,
   useReadingNavigation,
   useReadingProgress,
@@ -20,18 +18,12 @@ import { useDocumentLinks } from '../hooks/use-document-links';
 import { useReadingDialogs } from '../hooks/use-reading-dialogs';
 import { useReadingInteractions } from '../hooks/use-reading-interactions';
 import { useTTS } from '../hooks/use-tts';
-import {
-  ContentReader,
-  NavigationControls,
-  ScrollContentReader,
-  SectionBreadcrumb,
-  SwipeHint,
-  TTSControls,
-} from './layout';
-import MilestoneCelebration from './layout/milestone-celebration';
+import ReadingDesk from './layout/reading-desk';
+import SwipeHint from './layout/swipe-hint';
+import TTSControls from './layout/tts-controls';
 import ReadingBackground from './reading-background';
 import ResumeBanner from './resume-banner';
-import ReadingToc from './table-of-contents/reading-toc';
+import SectionsSheet from './table-of-contents/sections-sheet';
 
 const ReadingSettingsSheet = lazy(() =>
   import('@/components/features/settings').then((module) => ({
@@ -45,244 +37,161 @@ const PdfExportDialog = lazy(() =>
   }))
 );
 
+/** What a header can offer. Rendered inside the reading contexts. */
 interface HeaderHandlers {
   onSettings: () => void;
   onSearch: () => void;
-  onPresent?: () => void;
   onPdfExport: () => void;
   onToc: () => void;
+  /** Goes false after a few seconds without interaction. */
   isVisible: boolean;
-  breadcrumb?: React.ReactNode;
-  mobileBreadcrumb?: React.ReactNode;
-  scrollRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export interface ReadingCoreProps {
-  viewMode: 'preview' | 'edit';
-  headerSlot?: (handlers: HeaderHandlers) => React.ReactNode;
-  editModeContent?: React.ReactNode;
-  onSectionClick?: (sectionIndex: number) => void;
-  onPresent?: () => void;
+  /** Draws the header. It stands above the page, or floats over it when quiet. */
+  header: (handlers: HeaderHandlers) => React.ReactNode;
+  /** Shows the page alone, without tabs or mascot. */
+  isQuiet?: boolean;
+  /** Called from the button at the end of the last page. */
+  onFinish?: (button: HTMLElement) => void;
 }
 
 /**
- * ReadingCore - Shared reading logic for both fullscreen and inline modes
+ * The reader for the tab in context, shared by the normal and fullscreen views.
  *
- * Reads all navigation state from the ReadingTabContext + Zustand store.
- * Only accepts per-consumer customization as props.
+ * Connects {@link ReadingDesk} to the tab store and adds what floats over it:
+ * narration, search, settings and the resume prompt.
  */
-const ReadingCore: React.FC<ReadingCoreProps> = memo(
-  ({ viewMode, headerSlot, editModeContent, onSectionClick, onPresent }) => {
-    const { readingMode, currentIndex } = useReadingNavigation();
-    const sections = useReadingSections();
-    const { metadata } = useReadingContent();
-    const readSections = useReadingProgress();
+const ReadingCore: React.FC<ReadingCoreProps> = ({ header, isQuiet = false, onFinish }) => {
+  const { readingMode, currentIndex } = useReadingNavigation();
+  const sections = useReadingSections();
+  const { metadata } = useReadingContent();
+  const readSections = useReadingProgress();
+  const bookmarks = useReadingBookmarks();
 
-    const [searchOpen, setSearchOpen] = useState(false);
-    const openSearch = useCallback(() => setSearchOpen(true), []);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
 
-    const {
-      isControlsVisible,
-      shouldShowControls,
-      zenControlsVisible,
-      scrollRef,
-      handleInteraction,
-      handleContentClick,
-      handleContentDoubleClick,
-      handleSelectCard,
-      handleSectionVisible,
-      goToNext,
-      goToPrevious,
-      handleScrollProgress,
-    } = useReadingInteractions(openSearch);
+  const {
+    isControlsVisible,
+    shouldShowControls,
+    zenControlsVisible,
+    isZenMode,
+    scrollRef,
+    handleInteraction,
+    handleContentClick,
+    handleContentDoubleClick,
+    handleSelectCard,
+    handleSectionVisible,
+    handleScrollProgress,
+  } = useReadingInteractions(openSearch);
 
-    const {
-      settingsOpen,
-      pdfExportOpen,
-      tocOpen,
-      setSettingsOpen,
-      setPdfExportOpen,
-      setTocOpen,
-      handleSettingsOpen,
-      handlePdfExportOpen,
-      handleTocOpen,
-    } = useReadingDialogs(handleInteraction);
+  const {
+    settingsOpen,
+    pdfExportOpen,
+    tocOpen,
+    setSettingsOpen,
+    setPdfExportOpen,
+    setTocOpen,
+    handleSettingsOpen,
+    handlePdfExportOpen,
+    handleTocOpen,
+  } = useReadingDialogs(handleInteraction);
 
-    const { isMobile } = useMobile();
+  const tts = useTTS();
+  const documentLinks = useDocumentLinks();
+  useProgressTracker();
+  useAnchorTracker(scrollRef);
 
-    const tts = useTTS();
-    const documentLinks = useDocumentLinks();
-    useProgressTracker();
+  const isBare = isQuiet || isZenMode;
+  const headerNode = shouldShowControls
+    ? header({
+        onSettings: handleSettingsOpen,
+        onSearch: openSearch,
+        onPdfExport: handlePdfExportOpen,
+        onToc: handleTocOpen,
+        isVisible: isControlsVisible || zenControlsVisible,
+      })
+    : null;
 
-    const backgroundType = useReadingSettingsStore((s) => s.background.backgroundType);
-    const hasCustomBackground = backgroundType !== 'theme';
+  return (
+    <TTSContext.Provider value={tts}>
+      <DocumentLinkProvider value={documentLinks}>
+        <ExportSnippetsProvider sections={sections}>
+          <div
+            className="relative flex h-full flex-col"
+            onClick={handleContentClick}
+            onDoubleClick={handleContentDoubleClick}
+          >
+            <ReadingBackground />
+            {/* Before the desk, so a page in mid-turn passes over it. */}
+            {isBare ? (
+              <div className="absolute inset-x-0 top-0 z-50">{headerNode}</div>
+            ) : (
+              <div className="relative shrink-0">{headerNode}</div>
+            )}
 
-    const { storedValue: showProgress } = useLocalStorage('showCardProgress', true);
-    const { storedValue: tocSide, setValue: setTocSide } = useLocalStorage<'left' | 'right'>(
-      'tocSide',
-      'left'
-    );
-    const toggleTocSide = useCallback(
-      () => setTocSide(tocSide === 'left' ? 'right' : 'left'),
-      [tocSide, setTocSide]
-    );
-
-    const flatSections = useMemo(
-      () => sections.map(({ title, level }, index) => ({ id: index, title, level })),
-      [sections]
-    );
-
-    if (viewMode === 'edit' && editModeContent) {
-      return <div className="h-full relative bg-background text-foreground">{editModeContent}</div>;
-    }
-
-    return (
-      <TTSContext.Provider value={tts}>
-        <DocumentLinkProvider value={documentLinks}>
-          <ExportSnippetsProvider sections={sections}>
-            <div className="h-full flex">
-              <ReadingToc
-                isMobile={isMobile}
-                tocOpen={tocOpen}
-                setTocOpen={setTocOpen}
-                tocSide={tocSide}
-                toggleTocSide={toggleTocSide}
-                sectionCount={sections.length}
-                flatSections={flatSections}
+            <div className="relative min-h-0 flex-1">
+              <ResumeBanner />
+              <ReadingDesk
+                sections={sections}
                 currentIndex={currentIndex}
                 readSections={readSections}
-                showProgress={showProgress}
-                handleSelectCard={handleSelectCard}
+                bookmarked={new Set(bookmarks.map(({ sectionIndex }) => sectionIndex))}
+                metadata={metadata}
+                mode={readingMode}
+                isQuiet={isBare}
+                scrollRef={scrollRef}
+                onSelect={handleSelectCard}
+                onShowSections={handleTocOpen}
+                onFinish={onFinish}
+                onSectionVisible={handleSectionVisible}
+                onScrollProgress={handleScrollProgress}
               />
-
-              {/* Main reading area */}
-              <div
-                className={cn(
-                  'flex-1 h-full relative text-foreground min-w-0',
-                  !hasCustomBackground && 'bg-card'
-                )}
-                onClick={handleContentClick}
-              >
-                <ReadingBackground />
-                <ResumeBanner />
-                {/* Content Container - Card Mode or Scroll Mode */}
-                {readingMode === 'card' ? (
-                  <ContentReader
-                    scrollRef={scrollRef}
-                    handleDoubleClick={handleContentDoubleClick}
-                    onSectionClick={onSectionClick}
-                  />
-                ) : (
-                  <ScrollContentReader
-                    scrollRef={scrollRef}
-                    handleDoubleClick={handleContentDoubleClick}
-                    onScrollProgress={handleScrollProgress}
-                    onSectionVisible={handleSectionVisible}
-                    onSectionClick={onSectionClick}
-                  />
-                )}
-
-                {/* Breadcrumb - standalone overlay when there is no header to contain it */}
-                {shouldShowControls && readingMode === 'card' && !headerSlot && (
-                  <div className="absolute top-0 left-0 z-50 p-2">
-                    <SectionBreadcrumb onNavigate={handleSelectCard} />
-                  </div>
-                )}
-
-                {/* Header - breadcrumb is always injected into the header when one exists */}
-                {shouldShowControls && headerSlot && (
-                  <div className="absolute top-0 left-0 right-0 z-50">
-                    {headerSlot({
-                      onSettings: handleSettingsOpen,
-                      onSearch: openSearch,
-                      onPresent,
-                      onPdfExport: handlePdfExportOpen,
-                      onToc: handleTocOpen,
-                      isVisible: isControlsVisible || zenControlsVisible,
-                      breadcrumb:
-                        readingMode === 'card' ? (
-                          <SectionBreadcrumb onNavigate={handleSelectCard} variant="inline" />
-                        ) : undefined,
-                      mobileBreadcrumb:
-                        readingMode === 'card' ? (
-                          <SectionBreadcrumb onNavigate={handleSelectCard} variant="mobile" />
-                        ) : undefined,
-                      scrollRef,
-                    })}
-                  </div>
-                )}
-
-                {/* Swipe hint - shown once on touch devices in card mode */}
-                {readingMode === 'card' && <SwipeHint />}
-
-                {/* TTS Controls — self-contained, shown only when actively playing or paused */}
-                {shouldShowControls && (
-                  <TTSControls
-                    className={cn(
-                      'absolute left-1/2 -translate-x-1/2 z-50',
-                      readingMode === 'card' ? 'bottom-16' : 'bottom-6'
-                    )}
-                  />
-                )}
-
-                {/* Navigation Controls - side arrows, hidden in zen mode and scroll mode */}
-                {shouldShowControls && readingMode === 'card' && (
-                  <NavigationControls
-                    onPrevious={() => {
-                      goToPrevious();
-                      handleInteraction();
-                    }}
-                    onNext={() => {
-                      goToNext();
-                      handleInteraction();
-                    }}
-                  />
-                )}
-
-                {/* Milestone celebrations — card mode only */}
-                {readingMode === 'card' && (
-                  <MilestoneCelebration readCount={readSections.size} total={sections.length} />
-                )}
-
-                {/* Reading Settings Sheet - Lazy loaded */}
-                {settingsOpen && (
-                  <Suspense fallback={null}>
-                    <ReadingSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
-                  </Suspense>
-                )}
-
-                {/* PDF Export Dialog - Lazy loaded */}
-                {pdfExportOpen && (
-                  <Suspense fallback={null}>
-                    <PdfExportDialog
-                      open={pdfExportOpen}
-                      onOpenChange={setPdfExportOpen}
-                      title={(metadata?.title as string) ?? sections[0]?.title ?? 'Document'}
-                      sections={sections}
-                      metadata={metadata}
-                    />
-                  </Suspense>
-                )}
-
-                {/* Search Dialog */}
-                <SearchDialog
-                  open={searchOpen}
-                  onOpenChange={setSearchOpen}
-                  sections={sections}
-                  onSelectSection={handleSelectCard}
-                />
-
-                {/* Floating Theme Picker */}
-                <FloatingThemePicker />
-              </div>
+              {readingMode === 'card' && <SwipeHint />}
+              {shouldShowControls && (
+                <TTSControls className="absolute bottom-5 left-1/2 z-40 -translate-x-1/2" />
+              )}
             </div>
-          </ExportSnippetsProvider>
-        </DocumentLinkProvider>
-      </TTSContext.Provider>
-    );
-  }
-);
 
-ReadingCore.displayName = 'ReadingCore';
+            <SectionsSheet
+              open={tocOpen}
+              onOpenChange={setTocOpen}
+              sections={sections}
+              currentIndex={currentIndex}
+              readSections={readSections}
+              onSelect={handleSelectCard}
+            />
+
+            {settingsOpen && (
+              <Suspense fallback={null}>
+                <ReadingSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+              </Suspense>
+            )}
+
+            {pdfExportOpen && (
+              <Suspense fallback={null}>
+                <PdfExportDialog
+                  open={pdfExportOpen}
+                  onOpenChange={setPdfExportOpen}
+                  title={(metadata?.title as string) ?? sections[0]?.title ?? 'Document'}
+                  sections={sections}
+                  metadata={metadata}
+                />
+              </Suspense>
+            )}
+
+            <SearchDialog
+              open={searchOpen}
+              onOpenChange={setSearchOpen}
+              sections={sections}
+              onSelectSection={handleSelectCard}
+            />
+          </div>
+        </ExportSnippetsProvider>
+      </DocumentLinkProvider>
+    </TTSContext.Provider>
+  );
+};
 
 export default ReadingCore;

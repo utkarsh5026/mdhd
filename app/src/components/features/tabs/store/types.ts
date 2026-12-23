@@ -30,8 +30,8 @@ export interface TabReadingState {
   zenControlsVisible?: boolean;
   // Dialog state (per-tab, for code preview dialogs)
   isDialogOpen?: boolean;
-  // Transition state (for card mode fade animation)
-  isTransitioning?: boolean;
+  /** Set by "Finish and put it back". Reading again clears it. */
+  isFinished?: boolean;
   // Saved section bookmarks (persisted to localStorage)
   bookmarks?: Bookmark[];
 }
@@ -53,16 +53,8 @@ export interface Tab {
   createdAt: number;
   lastAccessedAt: number;
   readingState: TabReadingState;
+  /** Not shown here any more, but still carried between synced devices. */
   pinned?: boolean;
-  /** User-selected emoji icon for the Notion-style page header. When unset, an icon is derived deterministically from `contentHash`. */
-  customIcon?: string;
-  /** User-chosen overrides for the cover gradient/pattern. Any field unset falls back to the auto-generated value. */
-  customCover?: {
-    paletteIndex?: number;
-    patternIndex?: number;
-    angle?: number;
-    colors?: [string, string, string];
-  };
 }
 
 export interface TabsState {
@@ -71,9 +63,6 @@ export interface TabsState {
   showEmptyState: boolean;
   version: number;
   _hasHydrated: boolean;
-  untitledCounter: number;
-  isHeaderVisible: boolean;
-  isStatusBarVisible: boolean;
 }
 
 export interface BookmarkActions {
@@ -83,7 +72,7 @@ export interface BookmarkActions {
 }
 
 export interface TabsActions extends BookmarkActions {
-  addTab: (newTab: Tab, options?: { incrementCounter?: boolean }) => string;
+  addTab: (newTab: Tab) => string;
   updateTab: (tabId: string, updater: Partial<Tab> | ((tab: Tab) => Partial<Tab>)) => void;
 
   /**
@@ -109,15 +98,12 @@ export interface TabsActions extends BookmarkActions {
    * @param options.filename - Name the document arrived under, when it had one;
    *   otherwise the name is derived from the content's first heading.
    * @param options.title - Tab title override; defaults to the first heading.
-   * @param options.reuseTabId - Fill this tab instead of opening a new one, as
-   *   long as it is still empty and unsaved (the empty state renders inside
-   *   such a tab). Ignored otherwise.
    * @returns The id of the tab showing the document, or `null` when `content`
    *   was blank or the save failed.
    */
   openDocument: (
     content: string,
-    options?: { filename?: string; title?: string; reuseTabId?: string }
+    options?: { filename?: string; title?: string }
   ) => Promise<string | null>;
   /**
    * Save pasted content as a regular root-level file and open it as a
@@ -125,60 +111,25 @@ export interface TabsActions extends BookmarkActions {
    */
   createFromPaste: (content: string, title?: string) => Promise<string | null>;
   /**
-   * Point an existing empty tab at a newly stored file, filling in its content,
-   * title, and source binding, and parsing its sections. Returns `tabId`.
+   * Gives a tab its document back after a reload, which keeps the place in it
+   * but not the text. Position and progress stay as they are.
    */
-  adoptFile: (
-    tabId: string,
-    content: string,
-    title: string,
-    sourceFileId: string,
-    sourcePath: string
-  ) => string;
-  createUntitledTab: () => string;
+  adoptContent: (tabId: string, content: string) => void;
   setTabsState: (tabs: Tab[], activeTabId: string | null, showEmptyState: boolean) => void;
 
   setActiveTab: (tabId: string) => void;
   updateTabReadingState: (tabId: string, state: Partial<TabReadingState>) => void;
 
-  /**
-   * Replace a tab's content, re-parsing its sections and resetting its reading
-   * position. Writes through to IndexedDB only for file-backed tabs — content
-   * set on an unsaved tab lives in memory and is dropped on reload, so a
-   * document arriving from outside the library must go through
-   * {@link TabsActions.openDocument} instead.
-   */
-  updateTabContent: (tabId: string, content: string) => void;
   getTabById: (tabId: string) => Tab | undefined;
 
   setShowEmptyState: (show: boolean) => void;
   findTabByFileId: (fileId: string) => Tab | undefined;
-
-  pinTab: (tabId: string) => void;
-  unpinTab: (tabId: string) => void;
-  duplicateTab: (tabId: string) => string | null;
 
   /**
    * Refresh the path/title of any tab whose `sourceFileId` matches `fileId`.
    * Called after a file rename so open tabs display the new name.
    */
   updateTabPath: (fileId: string, newPath: string, newTitle: string) => void;
-
-  /** Set or clear the user-selected emoji icon for a tab. Pass `null` to revert to the auto-generated icon. */
-  setTabIcon: (tabId: string, icon: string | null) => void;
-  /** Patch the user-chosen cover overrides. Pass `null` to clear all overrides and revert to the auto-generated cover. */
-  setTabCover: (
-    tabId: string,
-    cover: {
-      paletteIndex?: number;
-      patternIndex?: number;
-      angle?: number;
-      colors?: [string, string, string];
-    } | null
-  ) => void;
-
-  toggleHeaderVisibility: () => void;
-  toggleStatusBarVisibility: () => void;
 
   /**
    * Parses sections for all tabs that have content but are not yet initialized.

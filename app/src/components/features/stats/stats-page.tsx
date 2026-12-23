@@ -47,7 +47,7 @@ const StatCard = ({
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
     <div className="flex items-start justify-between gap-3">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
+        <div className="text-xs text-muted-foreground">{label}</div>
         <div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div>
       </div>
       <div className="rounded-md border border-border/80 bg-muted/40 p-2 text-muted-foreground">
@@ -84,7 +84,7 @@ const SevenDayChart = ({ days }: { days: StatsSummary['last_7_days'] }) => {
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            className="text-[11px]"
+            className="text-xs"
           />
           <ChartTooltip
             cursor={false}
@@ -170,9 +170,7 @@ const StatsPage = memo(() => {
         <div className="absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-chart-2/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-              Progress dashboard
-            </div>
+            <div className="text-xs text-muted-foreground">Progress dashboard</div>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
               Reading Stats
             </h1>
@@ -180,7 +178,7 @@ const StatsPage = memo(() => {
               This week you logged {formatDuration(weekTotalSeconds)} across your documents.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/90 p-3 text-sm shadow-sm">
+          <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-background p-3 text-sm ">
             <Activity className="h-4 w-4 text-primary" />
             <span className="text-muted-foreground">Most active:</span>
             <span className="font-medium">
@@ -228,16 +226,12 @@ const StatsPage = memo(() => {
       </div>
 
       <Card className="border-border/70 p-4 sm:p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Last 7 days
-        </h2>
+        <h2 className="mb-4 text-sm font-semibold text-muted-foreground">Last 7 days</h2>
         <SevenDayChart days={data.last_7_days} />
       </Card>
 
       <Card className="border-border/70 p-4 sm:p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Recent files
-        </h2>
+        <h2 className="mb-4 text-sm font-semibold text-muted-foreground">Recent files</h2>
         {data.recent_files.length === 0 ? (
           <p className="text-sm text-muted-foreground">No reading activity yet.</p>
         ) : (
@@ -251,7 +245,7 @@ const StatsPage = memo(() => {
                   <div className="truncate font-medium transition-colors group-hover:text-primary">
                     {f.name}
                   </div>
-                  <div className="text-xs text-muted-foreground/90">
+                  <div className="text-xs text-muted-foreground">
                     Section {f.section_index + 1} · {formatRelative(f.updated_at)}
                   </div>
                 </div>

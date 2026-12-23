@@ -39,7 +39,7 @@ const useInitialFontSetup = () => {
       document.body.style.fontFamily = appFontCss;
     }
 
-    if (appFontFamily !== 'geist' && appFontFamily !== 'system-ui') {
+    if (appFontFamily !== 'system-ui') {
       loadFont(appFontFamily as FontFamily).catch(() => {});
     }
 

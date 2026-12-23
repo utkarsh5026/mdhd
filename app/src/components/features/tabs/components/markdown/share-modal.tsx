@@ -74,7 +74,7 @@ const ShareModal: React.FC<ShareModalProps> = memo(({ tab, open, onOpenChange })
           >
             {copied ? (
               <>
-                <Check className="size-3.5 text-green-500" />
+                <Check className="size-3.5 text-link" />
                 Copied
               </>
             ) : (

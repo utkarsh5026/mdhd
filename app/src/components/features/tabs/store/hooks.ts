@@ -8,18 +8,10 @@ import type { Tab } from './types';
 export { useActiveTabSections } from '../hooks/use-active-tab-sections';
 
 export const useTabs = () => useTabsStore((state) => state.tabs);
-/**
- * Returns the user-selected emoji icon for the tab backed by `fileId`, or
- * `undefined` if no such tab exists or no custom icon is set.
- */
-export const useCustomIconForFile = (fileId: string): string | undefined =>
-  useTabsStore((s) => s.tabs.find((t) => t.sourceFileId === fileId)?.customIcon);
 export const useActiveTabId = () => useTabsStore((state) => state.activeTabId);
 export const useActiveTab = () =>
   useTabsStore((state) => state.tabs.find((t) => t.id === state.activeTabId));
 export const useShowEmptyState = () => useTabsStore((state) => state.showEmptyState);
-export const useHeaderVisible = () => useTabsStore((state) => state.isHeaderVisible);
-export const useStatusBarVisible = () => useTabsStore((state) => state.isStatusBarVisible);
 
 /**
  * Subscribes to a single tab by id. Re-renders when that tab's object identity
@@ -48,19 +40,10 @@ export const useTabsActions = () =>
       createTab: state.createTab,
       createFromPaste: state.createFromPaste,
       openDocument: state.openDocument,
-      createUntitledTab: state.createUntitledTab,
       setActiveTab: state.setActiveTab,
       updateTabReadingState: state.updateTabReadingState,
-      updateTabContent: state.updateTabContent,
       getTabById: state.getTabById,
       setShowEmptyState: state.setShowEmptyState,
       findTabByFileId: state.findTabByFileId,
-      toggleHeaderVisibility: state.toggleHeaderVisibility,
-      toggleStatusBarVisibility: state.toggleStatusBarVisibility,
-      pinTab: state.pinTab,
-      unpinTab: state.unpinTab,
-      duplicateTab: state.duplicateTab,
-      setTabIcon: state.setTabIcon,
-      setTabCover: state.setTabCover,
     }))
   );

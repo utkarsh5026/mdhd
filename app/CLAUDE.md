@@ -23,15 +23,15 @@ make validate    # full pre-push gate
 src/
   components/
     features/<feature>/    # self-contained feature: components/ hooks/ store/ index.ts
-    layout/                # header, sidebar, home, status bar, welcome screen
-    shared/                # cross-feature pieces (theme picker, offline indicator)
+    layout/                # home (shelf or open book), tools drawer, user menu
+    shared/                # cross-feature pieces (day/night toggle, mascot, offline indicator)
     ui/                    # shadcn primitives — generated, edit sparingly
     utils/                 # error boundaries, loading bars
   services/<domain>/       # non-React logic: auth, files, indexeddb, markdown, section, sync, tabs, ...
   hooks/                   # generic hooks (use-async, use-mobile, use-local-storage, ...)
   lib/                     # utils, constants, fonts, store-utils
   utils/                   # small pure helpers (string, time, hash, array)
-  theme/themes.ts          # color theme definitions
+  theme/themes.ts          # the two looks, day and night
 ```
 
 `@/` maps to `src/`. Always import through the alias, never with `../../..`.
@@ -67,7 +67,7 @@ User-visible changes are announced in-app by the `whats-new` feature. The only f
 `components/features/whats-new/data/releases.ts` — prepend a `Release` to `RELEASES` (newest first)
 with **at most three** highlights, each a lucide icon plus one plain-language sentence. The modal
 auto-opens once per device for the newest `id`, skips first-time visitors, and can be reopened from
-the release-notes icon in the sidebar rail. The `/pr` command does this as part of opening a pull
+"What's new" in the tools drawer. The `/pr` command does this as part of opening a pull
 request; see [.claude/commands/pr.md](../.claude/commands/pr.md) for the copy rules — the voice is
 deliberately flat, and the design leans on hairline rules and type weight rather than cards, tinted
 icon tiles, or gradients. Accent colour is spent in exactly three places (the version, the highlight

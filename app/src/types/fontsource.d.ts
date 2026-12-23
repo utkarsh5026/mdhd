@@ -4,7 +4,8 @@
  */
 
 // Variable fonts
-declare module '@fontsource-variable/geist';
+declare module '@fontsource-variable/gabarito';
+declare module '@fontsource-variable/literata';
 declare module '@fontsource-variable/fira-code';
 declare module '@fontsource-variable/source-code-pro';
 declare module '@fontsource-variable/inter';

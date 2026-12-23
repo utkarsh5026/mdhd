@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  detectFormat,
-  getExtension,
-  IMPORT_ACCEPT_ATTRIBUTE,
-  isImportable,
-  toMarkdownFilename,
-} from './formats';
+import { detectFormat, getExtension, isImportable, toMarkdownFilename } from './formats';
 
 describe('getExtension', () => {
   it('returns the lower-cased extension with its dot', () => {
@@ -38,13 +32,29 @@ describe('detectFormat', () => {
     expect(detectFormat(filename)).toBe(expected);
   });
 
-  it('rejects the legacy binary .doc format', () => {
-    expect(detectFormat('Report.doc')).toBeNull();
+  it.each([
+    ['Report.doc', 'doc'],
+    ['Report.odt', 'odt'],
+    ['Letter.RTF', 'rtf'],
+    ['novel.txt', 'text'],
+    ['guide.rst', 'text'],
+    ['README', 'text'],
+    ['docs/LICENSE', 'text'],
+    ['server.log', 'log'],
+    ['film.srt', 'log'],
+    ['sales.csv', 'table'],
+    ['sales.tsv', 'table'],
+    ['notebook.ipynb', 'code'],
+  ])('maps %s to %s', (filename, expected) => {
+    expect(detectFormat(filename)).toBe(expected);
   });
 
-  it.each(['image.png', 'sheet.xlsx', 'archive.zip', 'README'])('rejects %s', (filename) => {
-    expect(detectFormat(filename)).toBeNull();
-  });
+  it.each(['image.png', 'sheet.xlsx', 'archive.zip', 'mystery'])(
+    'says nothing about %s',
+    (filename) => {
+      expect(detectFormat(filename)).toBeNull();
+    }
+  );
 });
 
 describe('isImportable', () => {
@@ -77,25 +87,5 @@ describe('toMarkdownFilename', () => {
 
   it('preserves dots inside the base name', () => {
     expect(toMarkdownFilename('v1.2.final.docx')).toBe('v1.2.final.md');
-  });
-});
-
-describe('IMPORT_ACCEPT_ATTRIBUTE', () => {
-  const extensions = IMPORT_ACCEPT_ATTRIBUTE.split(',');
-
-  it('lists the document formats', () => {
-    expect(extensions).toEqual(
-      expect.arrayContaining(['.md', '.markdown', '.docx', '.html', '.htm'])
-    );
-  });
-
-  it('lists only extensions that actually resolve to a format', () => {
-    for (const extension of extensions) {
-      expect(detectFormat(`file${extension}`)).not.toBeNull();
-    }
-  });
-
-  it('has no duplicates', () => {
-    expect(new Set(extensions).size).toBe(extensions.length);
   });
 });

@@ -59,9 +59,8 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
     <div
       className={cn(
         'flex items-center gap-1 rounded-full px-2 py-1.5',
-        'bg-foreground/5 backdrop-blur-md border border-foreground/10',
-        'transition-all duration-300',
-        isActive && 'bg-primary/10 border-primary/20',
+        'bg-background border-3 border-line',
+        'animate-in slide-in-from-bottom-8 fade-in duration-300',
         className
       )}
       onClick={(e) => e.stopPropagation()}
@@ -72,7 +71,7 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
         aria-label={isPlaying ? 'Pause narration' : 'Play narration'}
         className={cn(
           'touch-manipulation p-2 rounded-full transition-all duration-200',
-          'text-foreground/70 hover:text-foreground hover:bg-foreground/8 active:scale-95',
+          'hover:bg-accent active:scale-95',
           isPlaying && 'text-primary hover:text-primary'
         )}
       >
@@ -86,9 +85,7 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
         aria-label="Stop narration"
         className={cn(
           'touch-manipulation p-2 rounded-full transition-all duration-200',
-          isActive
-            ? 'text-foreground/70 hover:text-foreground hover:bg-foreground/8 active:scale-95'
-            : 'text-foreground/15 cursor-not-allowed'
+          isActive ? 'hover:bg-accent active:scale-95' : 'text-foreground/15 cursor-not-allowed'
         )}
       >
         <Square className="h-3.5 w-3.5" />
@@ -101,8 +98,8 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
             aria-label="Narration speed"
             className={cn(
               'touch-manipulation px-2 py-1.5 rounded-full transition-all duration-200',
-              'text-xs font-medium tabular-nums',
-              'text-foreground/70 hover:text-foreground hover:bg-foreground/8'
+              'text-base font-medium tabular-nums',
+              'hover:bg-accent'
             )}
           >
             {speed.toFixed(1)}x
@@ -111,8 +108,8 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
         <PopoverContent className="w-56 p-3" side="top" align="center">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Speed</span>
-              <span className="text-xs font-medium tabular-nums">{speed.toFixed(1)}x</span>
+              <span className="text-base font-medium text-muted-foreground">Speed</span>
+              <span className="text-base font-medium tabular-nums">{speed.toFixed(1)}x</span>
             </div>
             <Slider
               min={0.5}
@@ -127,7 +124,7 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
                   key={s}
                   onClick={() => setSpeed(s)}
                   className={cn(
-                    'px-2 py-0.5 text-xs rounded-md transition-colors',
+                    'px-2 py-0.5 text-base rounded-md transition-colors',
                     speed === s
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -149,15 +146,15 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
               aria-label="Select voice"
               className={cn(
                 'touch-manipulation flex items-center gap-1 px-2 py-1.5 rounded-full transition-all duration-200',
-                'text-xs font-medium max-w-30',
-                'text-foreground/70 hover:text-foreground hover:bg-foreground/8'
+                'text-base font-medium max-w-30',
+                'hover:bg-accent'
               )}
             >
-              <Volume2 className="h-3 w-3 shrink-0" />
+              <Volume2 className="size-4 shrink-0" />
               <span className="truncate">
                 {currentVoice?.name.split(' ').slice(0, 2).join(' ') ?? 'Default'}
               </span>
-              <ChevronDown className="h-3 w-3 shrink-0" />
+              <ChevronDown className="size-4 shrink-0" />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-64 p-2 max-h-60 overflow-y-auto" side="top" align="center">
@@ -170,14 +167,14 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
                     setVoiceOpen(false);
                   }}
                   className={cn(
-                    'w-full text-left px-2 py-1.5 rounded-md text-xs transition-colors',
+                    'w-full text-left px-2 py-1.5 rounded-md text-base transition-colors',
                     'hover:bg-accent/60',
                     currentVoice?.voiceURI === voice.voiceURI &&
                       'bg-primary/10 text-primary font-medium'
                   )}
                 >
                   <div className="truncate">{voice.name}</div>
-                  <div className="text-[10px] text-muted-foreground">{voice.lang}</div>
+                  <div className="text-base text-muted-foreground">{voice.lang}</div>
                 </button>
               ))}
             </div>
@@ -186,15 +183,10 @@ const TTSControls: React.FC<TTSControlsProps> = memo(({ className }) => {
       )}
 
       {/* Auto-advance toggle */}
-      <div
-        className={cn(
-          'flex items-center gap-1.5 px-2 py-1',
-          'border-l border-foreground/10 ml-0.5'
-        )}
-      >
+      <div className={cn('flex items-center gap-1.5 px-2 py-1', 'border-l-2 border-line ml-0.5')}>
         <SkipForward
           className={cn(
-            'h-3 w-3 transition-colors',
+            'size-4 transition-colors',
             autoAdvance ? 'text-primary' : 'text-muted-foreground'
           )}
         />

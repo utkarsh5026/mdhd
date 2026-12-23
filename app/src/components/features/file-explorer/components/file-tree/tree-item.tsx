@@ -1,27 +1,8 @@
-import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { ChevronRight, FileText, Folder, FolderOpen } from 'lucide-react';
+import React from 'react';
 
-import { useCustomIconForFile } from '@/components/features/tabs';
 import { cn } from '@/lib/utils';
 import type { FileTreeNode } from '@/services/indexeddb';
-import { generateCover } from '@/utils/notion-cover';
-
-const FileIcon: React.FC<{ node: FileTreeNode }> = ({ node }) => {
-  const customIcon = useCustomIconForFile(node.id);
-  const autoIcon = useMemo(
-    () => generateCover(node.contentHash || node.id).icon,
-    [node.contentHash, node.id]
-  );
-
-  return (
-    <span
-      className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[13px] leading-none select-none"
-      aria-hidden
-    >
-      {customIcon || autoIcon}
-    </span>
-  );
-};
 
 type TreeItemProps =
   | {
@@ -74,20 +55,20 @@ export const TreeItem: React.FC<TreeItemProps> = (props) => {
       )}
 
       {isFile ? (
-        <FileIcon node={node} />
+        <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
       ) : (
         <>
           <ChevronRight
             className={cn(
-              'h-3 w-3 shrink-0 transition-transform duration-150 text-muted-foreground/35',
+              'h-3 w-3 shrink-0 transition-transform duration-150 text-muted-foreground',
               props.isExpanded && 'rotate-90',
               !(node.children && node.children.length > 0) && 'invisible'
             )}
           />
           {props.isExpanded ? (
-            <FolderOpen className="h-3.5 w-3.5 text-amber-400/75 shrink-0" />
+            <FolderOpen className="h-3.5 w-3.5 text-mark/75 shrink-0" />
           ) : (
-            <Folder className="h-3.5 w-3.5 text-muted-foreground/45 group-hover:text-amber-400/65 shrink-0 transition-colors" />
+            <Folder className="h-3.5 w-3.5 text-muted-foreground group-hover:text-mark/65 shrink-0 transition-colors" />
           )}
         </>
       )}
@@ -98,7 +79,7 @@ export const TreeItem: React.FC<TreeItemProps> = (props) => {
           isFile
             ? isSelected
               ? 'text-foreground font-medium'
-              : 'text-muted-foreground/75 group-hover:text-foreground/85'
+              : 'text-muted-foreground group-hover:text-foreground/85'
             : 'text-foreground/75 group-hover:text-foreground/95 font-medium'
         )}
       >

@@ -75,32 +75,23 @@ const ReadingModeSelector: React.FC = () => {
 
       {/* Navigation style */}
       <div className="space-y-3">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
-          Navigation Style
-        </div>
+        <div className="text-xs font-medium text-muted-foreground px-1">Navigation Style</div>
         <div className="grid grid-cols-2 gap-2">
           {READING_MODE_OPTIONS.map(({ mode, icon: Icon, label, description }) => (
             <button
               key={mode}
               onClick={() => handleModeSelect(mode)}
               className={cn(
-                'flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-150 border-none',
+                'flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors duration-150',
                 readingMode === mode
-                  ? 'border-primary/40 bg-primary/5 text-foreground shadow-sm'
-                  : 'border-border/30 bg-muted/20 text-muted-foreground hover:border-border/50 hover:bg-muted/40 hover:text-foreground'
+                  ? 'border-line bg-cyan text-foreground'
+                  : 'border-line/25 text-foreground hover:border-line'
               )}
             >
-              <Icon
-                className={cn(
-                  'h-5 w-5 transition-colors',
-                  readingMode === mode ? 'text-primary' : 'text-muted-foreground'
-                )}
-              />
+              <Icon className="h-5 w-5" />
               <div className="text-center">
                 <div className="text-xs font-semibold leading-none">{label}</div>
-                <div className="text-[10px] text-muted-foreground mt-1 leading-tight">
-                  {description}
-                </div>
+                <div className="text-xs mt-1 leading-tight">{description}</div>
               </div>
             </button>
           ))}
@@ -109,7 +100,7 @@ const ReadingModeSelector: React.FC = () => {
 
       {/* Text size */}
       <div className="space-y-3">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground px-1">
           <Type className="h-3 w-3" />
           Text Size
         </div>
@@ -122,7 +113,7 @@ const ReadingModeSelector: React.FC = () => {
               className={cn(
                 'flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-150',
                 textSizeScale === scale
-                  ? 'bg-background shadow-sm text-foreground'
+                  ? 'bg-cyan text-foreground'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
               )}
             >
@@ -134,9 +125,7 @@ const ReadingModeSelector: React.FC = () => {
 
       {/* Reading enhancements */}
       <div className="space-y-3">
-        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
-          Enhancements
-        </div>
+        <div className="text-xs font-medium text-muted-foreground px-1">Enhancements</div>
         <div className="space-y-2">
           <SettingToggle
             icon={<Focus className="h-4 w-4" />}

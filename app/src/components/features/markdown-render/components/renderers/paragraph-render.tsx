@@ -12,7 +12,7 @@ import {
   useSpacing,
   useTextLayout,
 } from '../../hooks/use-typography-settings';
-import { TEXT_SIZE_SCALE_CLASSES } from '../../utils/text-size-classes';
+import { TEXT_SIZE_CLASS, textSize } from '../../utils/text-size-classes';
 import {
   BODY_FONT_WEIGHT_CLASSES,
   LETTER_SPACING_CLASSES,
@@ -49,29 +49,27 @@ const ParagraphRender: React.FC<React.ComponentPropsWithoutRef<'p'>> = ({ childr
   );
 
   const paragraphClasses = [
-    'text-foreground/92',
-    PARAGRAPH_SPACING_CLASSES[paragraphSpacing],
-    'leading-relaxed sm:leading-7 lg:leading-8',
-    'text-pretty break-words',
-    TEXT_SIZE_SCALE_CLASSES.paragraph[textSizeScale],
-    'px-0',
-    'first:mt-0 last:mb-0',
+    'text-pretty [overflow-wrap:anywhere]',
+    TEXT_SIZE_CLASS,
     LETTER_SPACING_CLASSES[letterSpacing],
     BODY_FONT_WEIGHT_CLASSES[bodyFontWeight],
     WORD_SPACING_CLASSES[wordSpacing],
     TEXT_ALIGNMENT_CLASSES[textAlignment],
     TEXT_INDENT_CLASSES[textIndent],
-    '[transition:font-size_300ms_ease-in-out,line-height_300ms_ease-in-out]',
   ].join(' ');
 
-  const toggleButton = (
+  const wrapperClasses = `relative group/para first:mt-0 last:mb-0 ${PARAGRAPH_SPACING_CLASSES[paragraphSpacing]}`;
+
+  // Hidden without a mouse: it only shows on hover, and would be tapped unseen.
+  const toggleButton = sentences.length > 1 && (
     <Button
       variant="ghost"
       size="sm"
       onClick={toggleListView}
       title={isListView ? 'Show as paragraph' : 'Show as list'}
       className="
-        opacity-0 group-hover/para:opacity-100
+        opacity-0 group-hover/para:opacity-100 focus-visible:opacity-100
+        [@media(hover:none)]:hidden
         transition-opacity duration-200
         absolute -right-1 top-0
         h-6 w-6 p-0 rounded-lg
@@ -86,31 +84,22 @@ const ParagraphRender: React.FC<React.ComponentPropsWithoutRef<'p'>> = ({ childr
 
   if (isListView) {
     const listBaseClasses = [
-      PARAGRAPH_SPACING_CLASSES[paragraphSpacing],
-      'ml-5 sm:ml-7 lg:ml-8',
+      'ps-6 sm:ps-7',
       'space-y-1.5 sm:space-y-2.5',
-      TEXT_SIZE_SCALE_CLASSES.paragraph[textSizeScale],
-      '[transition:font-size_300ms_ease-in-out]',
-      'leading-relaxed sm:leading-7',
-      'text-pretty break-words',
-      'list-disc marker:text-primary/70 text-foreground/92',
-      'first:mt-0 last:mb-0',
+      TEXT_SIZE_CLASS,
+      'text-pretty [overflow-wrap:anywhere]',
+      'list-disc marker:text-primary',
       LETTER_SPACING_CLASSES[letterSpacing],
       BODY_FONT_WEIGHT_CLASSES[bodyFontWeight],
       WORD_SPACING_CLASSES[wordSpacing],
     ].join(' ');
 
-    const listItemClasses = [
-      'pl-1 sm:pl-2',
-      'leading-relaxed sm:leading-7',
-      'text-foreground/92',
-      'break-words text-pretty',
-    ].join(' ');
+    const listItemClasses = ['pl-1 sm:pl-2', '[overflow-wrap:anywhere] text-pretty'].join(' ');
 
     return (
-      <div className="relative group/para">
+      <div className={wrapperClasses}>
         {toggleButton}
-        <ul className={listBaseClasses}>
+        <ul className={listBaseClasses} style={textSize('body', textSizeScale)}>
           {sentences.map((sentence, i) => (
             <li key={i} className={listItemClasses}>
               {bionicReading ? transformBionicChildren(sentence) : sentence}
@@ -124,11 +113,13 @@ const ParagraphRender: React.FC<React.ComponentPropsWithoutRef<'p'>> = ({ childr
   const showSentenceFocus = focusSentences.length > 1;
 
   return (
-    <div className="relative group/para">
+    <div className={wrapperClasses}>
       {toggleButton}
       <p
         {...rest}
+        dir="auto"
         className={paragraphClasses}
+        style={textSize('body', textSizeScale)}
         onMouseLeave={showSentenceFocus ? () => setFocusedIndex(null) : undefined}
       >
         {showSentenceFocus

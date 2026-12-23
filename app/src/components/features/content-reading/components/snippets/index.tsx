@@ -47,16 +47,16 @@ export const TypeTabs: React.FC<TypeTabsProps> = ({ groups, active, onChange }) 
               'flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs whitespace-nowrap',
               'transition-all duration-200 font-medium border border-border/50',
               isActive
-                ? 'text-foreground bg-background/10 shadow-sm shadow-foreground/5'
-                : 'text-muted-foreground/50 hover:text-muted-foreground/70 hover:bg-accent/25'
+                ? 'text-foreground bg-background shadow-foreground/5'
+                : 'text-muted-foreground hover:text-muted-foreground hover:bg-accent/25'
             )}
           >
             <Icon className="w-3.5 h-3.5" />
             {label}
             <span
               className={cn(
-                'text-[10px] tabular-nums ml-0.5 px-1.5 py-px rounded-full',
-                isActive ? 'text-foreground/50 bg-foreground/5' : 'text-muted-foreground/30'
+                'text-xs tabular-nums ml-0.5 px-1.5 py-px rounded-full',
+                isActive ? 'text-foreground/50 bg-foreground/5' : 'text-muted-foreground'
               )}
             >
               {count}
@@ -149,9 +149,7 @@ const SnippetsSheet: React.FC<SnippetsSheetProps> = ({
         ) : (
           <>
             <span className="text-[13px] font-medium text-foreground">Snippets</span>
-            {totalCount > 0 && (
-              <span className="text-[11px] text-muted-foreground/40">{totalCount}</span>
-            )}
+            {totalCount > 0 && <span className="text-xs text-muted-foreground">{totalCount}</span>}
           </>
         )}
       </SideSheetHeader>
@@ -162,8 +160,8 @@ const SnippetsSheet: React.FC<SnippetsSheetProps> = ({
         </SideSheetBody>
       ) : totalCount === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center p-8">
-          <Layers className="w-5 h-5 text-muted-foreground/20" />
-          <p className="text-xs text-muted-foreground/40 leading-relaxed max-w-50">
+          <Layers className="w-5 h-5 text-muted-foreground" />
+          <p className="text-xs text-muted-foreground leading-relaxed max-w-50">
             No code blocks, images, videos, or links found in this document.
           </p>
         </div>

@@ -44,7 +44,7 @@ interface MarkdownStyleState {
 }
 
 const DEFAULT_SETTINGS: MarkdownStyleSettings = {
-  headingColorStyle: 'solid',
+  headingColorStyle: 'none',
   blockquoteStyle: 'border',
   unorderedListMarker: 'disc',
   orderedListMarker: 'decimal',

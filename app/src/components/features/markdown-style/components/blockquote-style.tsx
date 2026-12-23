@@ -14,7 +14,7 @@ const OPTIONS: { value: BlockquoteStyle; label: string }[] = [
 ];
 
 const PREVIEW_STYLES: Record<BlockquoteStyle, string> = {
-  border: 'border-l-2 border-primary/50 bg-card/60 pl-2.5',
+  border: 'border-l-2 border-primary/50 bg-card pl-2.5',
   card: 'border border-primary/20 bg-primary/5 not-italic',
   minimal: 'pl-3 text-foreground/50',
 };
@@ -35,7 +35,7 @@ const BlockquoteStyleSettings: React.FC = () => {
           <div className="flex flex-col items-center gap-1 py-1.5 px-1">
             <div
               className={cn(
-                'text-[10px] italic py-1.5 px-2 transition-all duration-200 rounded',
+                'text-xs italic py-1.5 px-2 transition-all duration-200 rounded',
                 PREVIEW_STYLES[value]
               )}
             >
@@ -43,7 +43,7 @@ const BlockquoteStyleSettings: React.FC = () => {
             </div>
             <span
               className={cn(
-                'text-[10px] font-medium',
+                'text-xs font-medium',
                 isSelected ? 'text-foreground' : 'text-muted-foreground'
               )}
             >

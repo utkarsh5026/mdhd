@@ -62,7 +62,7 @@ const WhatsNewModal: React.FC = () => {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           className={cn(
-            'fixed inset-0 z-50 bg-black/40 backdrop-blur-sm',
+            'fixed inset-0 z-50 bg-[#16130f]/55',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0',
             'data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
             'duration-200'
@@ -72,7 +72,7 @@ const WhatsNewModal: React.FC = () => {
           className={cn(
             'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
             'w-[calc(100%-2rem)] max-w-md overflow-hidden',
-            'rounded-2xl border border-border/60 bg-background shadow-xl',
+            'rounded-2xl border-3 border-line bg-background',
             'px-6 py-6',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
             'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
@@ -87,11 +87,11 @@ const WhatsNewModal: React.FC = () => {
           <DialogPrimitive.Close
             aria-label="Close"
             className={cn(
-              'absolute right-4 top-4 z-10 rounded-lg p-1.5 text-muted-foreground/40',
+              'absolute right-2.5 top-2.5 z-10 grid size-11 place-items-center rounded-lg text-muted-foreground',
               'transition-colors hover:bg-accent hover:text-foreground cursor-pointer'
             )}
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </DialogPrimitive.Close>
 
           <ReleaseNotes release={LATEST_RELEASE} onDismiss={dismiss} dismissRef={dismissRef} />

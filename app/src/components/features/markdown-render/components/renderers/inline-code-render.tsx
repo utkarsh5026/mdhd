@@ -4,14 +4,14 @@ import { useMarkdownStyleStore } from '@/components/features/markdown-style/stor
 import { cn } from '@/lib/utils';
 
 const STYLE_CLASSES = {
-  primary: 'bg-primary/10 text-primary/95',
-  muted: 'bg-muted text-foreground/80',
-  bordered: 'border border-primary/30 text-primary/90',
+  primary: 'bg-code',
+  muted: 'bg-muted',
+  bordered: 'border-2 border-line',
   ghost: 'text-primary font-semibold',
 } as const;
 
 const SHAPE_CLASSES = {
-  rounded: 'rounded',
+  rounded: 'rounded-md',
   pill: 'rounded-full',
   sharp: 'rounded-none',
 } as const;
@@ -23,7 +23,7 @@ const InlineCodeRender: React.FC<React.ComponentPropsWithoutRef<'code'>> = ({ ch
   return (
     <code
       className={cn(
-        'px-1.5 py-0.5 wrap-break-word whitespace-pre-wrap text-[0.9em] transition-all duration-200',
+        'box-decoration-clone px-1.5 py-0.5 font-mono text-[0.86em] whitespace-pre-wrap [overflow-wrap:anywhere]',
         STYLE_CLASSES[inlineCodeStyle],
         SHAPE_CLASSES[inlineCodeShape]
       )}

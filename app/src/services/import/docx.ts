@@ -121,7 +121,7 @@ async function loadMammoth(): Promise<MammothModule> {
  * this works with no network and no signed-in user.
  *
  * Note this handles `.docx` only — the pre-2007 binary `.doc` format is a
- * different container that mammoth cannot read.
+ * different container, read by `./doc`.
  *
  * @param file - The source `.docx` file.
  * @param title - Fallback H1 used when the document has no top-level heading.
@@ -151,7 +151,7 @@ export async function docxToMarkdown(
   } catch (error) {
     throw new DocumentConversionError(
       file.name,
-      'Could not read this Word document — it may be corrupt, password-protected, or a legacy .doc file',
+      'Could not read this Word document — it may be damaged or password protected',
       error
     );
   }

@@ -117,9 +117,7 @@ export const SettingToggle: React.FC<SettingToggleProps> = ({
     <div
       className={cn(
         'flex items-center justify-between p-4 rounded-2xl border-none transition-all duration-200 cursor-pointer group',
-        checked
-          ? 'border-primary/30 bg-primary/5'
-          : 'border-border/30 bg-card/30 hover:border-border/50 hover:bg-card/50'
+        checked ? 'border-line bg-cyan/20' : 'border-line/25 bg-card hover:border-line'
       )}
       onClick={() => onCheckedChange(!checked)}
     >
@@ -177,10 +175,8 @@ export const SelectableOption: React.FC<SelectableOptionProps> = ({
   return (
     <button
       className={cn(
-        'w-full text-left p-4 rounded-2xl border transition-all duration-200',
-        isSelected
-          ? 'border-primary/30 bg-primary/5'
-          : 'border-border/30 bg-card/30 hover:border-border/50 hover:bg-card/50',
+        'w-full text-left p-4 rounded-xl border-2 transition-colors duration-200',
+        isSelected ? 'border-line bg-cyan/20' : 'border-line/25 bg-card hover:border-line',
         className
       )}
       onClick={onClick}
@@ -192,7 +188,7 @@ export const SelectableOption: React.FC<SelectableOptionProps> = ({
           <div
             className={cn(
               'p-2 rounded-full transition-colors duration-200 shrink-0',
-              isSelected ? 'bg-primary/20 text-primary' : 'bg-muted/50 text-muted-foreground'
+              isSelected ? 'bg-cyan text-foreground' : 'bg-muted/50 text-muted-foreground'
             )}
           >
             {icon}
@@ -248,10 +244,7 @@ export const ExpandableCategory = memo<ExpandableCategoryProps>(
 
     return (
       <div
-        className={cn(
-          'border border-border/30 rounded-2xl overflow-hidden bg-card/50 backdrop-blur-sm',
-          className
-        )}
+        className={cn('border border-border/30 rounded-2xl overflow-hidden bg-card ', className)}
       >
         <button
           className="w-full flex items-center justify-between px-4 py-3 hover:bg-primary/5 transition-all duration-200 border-b border-border/20"
@@ -267,10 +260,7 @@ export const ExpandableCategory = memo<ExpandableCategoryProps>(
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="text-xs px-2 py-1 bg-primary/10 rounded-full shadow-lg"
-            >
+            <Badge variant="outline" className="text-xs px-2 py-1 bg-primary/10 rounded-full ">
               {itemCount}
             </Badge>
             {expanded ? (

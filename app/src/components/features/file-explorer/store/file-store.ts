@@ -19,7 +19,6 @@ export interface RecentFileEntry {
   id: string;
   name: string;
   path: string;
-  contentHash?: string;
   accessedAt: number;
 }
 
@@ -72,9 +71,9 @@ interface FileStoreActions {
   expandAll: () => void;
   collapseAll: () => void;
 
-  uploadFiles: (files: File[]) => Promise<void>;
+  uploadFiles: (files: File[]) => Promise<StoredFile[]>;
   uploadDirectory: (files: FileList) => Promise<void>;
-  handleDrop: (items: DataTransferItemList) => Promise<void>;
+  handleDrop: (items: DataTransferItemList) => Promise<StoredFile[]>;
 
   deleteFile: (id: string) => Promise<void>;
   deleteDirectory: (path: string) => Promise<void>;
@@ -164,12 +163,12 @@ async function withLoading(
  * @param fn - The async upload operation to execute.
  * @param expandDirs - When `true`, expands all directories in the rebuilt tree after upload.
  */
-async function withUpload(
+async function withUpload<T>(
   set: SetFn,
   get: GetFn,
-  fn: () => Promise<unknown>,
+  fn: () => Promise<T>,
   expandDirs: boolean
-): Promise<void> {
+): Promise<T | null> {
   set((s) => ({
     activeUploadCount: s.activeUploadCount + 1,
     isUploading: true,
@@ -178,7 +177,7 @@ async function withUpload(
   }));
 
   try {
-    await fn();
+    const result = await fn();
 
     const fileTree = await fileStorageDB.buildFileTree();
     const expandedDirectories = expandDirs
@@ -195,6 +194,7 @@ async function withUpload(
         uploadProgress: newCount > 0 ? s.uploadProgress : null,
       };
     });
+    return result;
   } catch (error) {
     set((s) => {
       const newCount = s.activeUploadCount - 1;
@@ -205,6 +205,7 @@ async function withUpload(
         uploadProgress: newCount > 0 ? s.uploadProgress : null,
       };
     });
+    return null;
   }
 }
 
@@ -262,7 +263,6 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
           id: file.id,
           name: file.name,
           path: file.path,
-          contentHash: file.contentHash,
           accessedAt: Date.now(),
         };
         const { recentFiles } = get();
@@ -321,7 +321,7 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
        * Streams progress updates into `uploadProgress`. Does not auto-expand directories.
        */
       uploadFiles: async (files: File[]) => {
-        await withUpload(
+        const stored = await withUpload(
           set,
           get,
           () =>
@@ -330,6 +330,7 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
             }),
           false
         );
+        return stored ?? [];
       },
 
       /**
@@ -357,7 +358,7 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
        * rebuilt tree after a successful upload.
        */
       handleDrop: async (items: DataTransferItemList) => {
-        await withUpload(
+        const dropped = await withUpload(
           set,
           get,
           () =>
@@ -366,6 +367,7 @@ export const useFileStore = create<FileStoreState & FileStoreActions>()(
             }),
           true
         );
+        return dropped?.files ?? [];
       },
 
       /**

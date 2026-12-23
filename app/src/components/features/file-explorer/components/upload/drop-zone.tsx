@@ -69,7 +69,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
       {/* Drag overlay */}
       {isDragging && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-primary/10 backdrop-blur-sm border-2 border-dashed border-primary rounded-lg">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-primary/10 border-2 border-dashed border-primary rounded-lg">
           <div className="flex flex-col items-center gap-2 text-primary">
             <Upload className="w-8 h-8" />
             <span className="text-sm font-medium">Drop files here</span>

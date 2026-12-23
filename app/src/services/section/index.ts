@@ -1,4 +1,10 @@
-export { countWords, estimateReadingTime, parseMarkdownIntoSections, slugify } from './parsing';
+export {
+  countWords,
+  parseMarkdownIntoSections,
+  plainHeading,
+  readingMinutes,
+  slugify,
+} from './parsing';
 export {
   buildSectionTree,
   findAncestorIds,

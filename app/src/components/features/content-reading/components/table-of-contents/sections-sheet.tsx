@@ -1,76 +1,41 @@
-import { ListOrdered } from 'lucide-react';
-import { memo, useCallback, useMemo } from 'react';
+import { BottomSheet, BottomSheetContent, BottomSheetTitle } from '@/components/ui/bottom-sheet';
+import type { MarkdownSection } from '@/services/section/parsing';
 
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import SideSheet, { SideSheetBody, SideSheetHeader } from '@/components/ui/side-sheet';
-import { useLocalStorage } from '@/hooks';
-import { MarkdownSection } from '@/services/section/parsing';
-
-import TreeOfContents from './tree-of-contents';
+import { TreeOfContents } from './tree-of-contents';
 
 interface SectionsSheetProps {
-  currentIndex: number;
-  handleSelectCard: (index: number) => void;
-  menuOpen: boolean;
-  setMenuOpen: (open: boolean) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   sections: MarkdownSection[];
+  currentIndex: number;
   readSections: Set<number>;
+  onSelect: (index: number) => void;
 }
 
+/** Every section in a sheet, for when the tabs beside the page aren't showing. */
 const SectionsSheet: React.FC<SectionsSheetProps> = ({
-  currentIndex,
-  handleSelectCard,
-  menuOpen,
-  setMenuOpen,
+  open,
+  onOpenChange,
   sections,
+  currentIndex,
   readSections,
-}) => {
-  const { storedValue: showProgress } = useLocalStorage('showCardProgress', true);
+  onSelect,
+}) => (
+  <BottomSheet open={open} onOpenChange={onOpenChange}>
+    <BottomSheetContent aria-describedby={undefined}>
+      <BottomSheetTitle>Sections</BottomSheetTitle>
+      <TreeOfContents
+        sections={sections.map(({ title, level }, id) => ({ id, title, level }))}
+        currentIndex={currentIndex}
+        readSections={readSections}
+        showProgress
+        handleSelectCard={(index) => {
+          onSelect(index);
+          onOpenChange(false);
+        }}
+      />
+    </BottomSheetContent>
+  </BottomSheet>
+);
 
-  const sectionsWithIds = useMemo(
-    () =>
-      sections.map(({ title, level }, index) => ({
-        id: index,
-        title,
-        level,
-      })),
-    [sections]
-  );
-
-  const onSelect = useCallback(
-    (index: number) => {
-      handleSelectCard(index);
-      setMenuOpen(false);
-    },
-    [handleSelectCard, setMenuOpen]
-  );
-
-  const handleClose = useCallback(() => setMenuOpen(false), [setMenuOpen]);
-
-  return (
-    <SideSheet open={menuOpen} onOpenChange={setMenuOpen} size="md">
-      <SideSheetHeader onClose={handleClose} className="bg-card">
-        <ListOrdered className="w-4 h-4 text-primary" />
-        <span className="text-base font-medium">Document Sections</span>
-        <Badge variant="outline" className="ml-2 text-xs bg-primary/5 border-primary/20">
-          {sections.length}
-        </Badge>
-      </SideSheetHeader>
-
-      <SideSheetBody>
-        <ScrollArea className="h-full">
-          <TreeOfContents
-            sections={sectionsWithIds}
-            currentIndex={currentIndex}
-            readSections={readSections}
-            showProgress={showProgress}
-            handleSelectCard={onSelect}
-          />
-        </ScrollArea>
-      </SideSheetBody>
-    </SideSheet>
-  );
-};
-
-export default memo(SectionsSheet);
+export default SectionsSheet;

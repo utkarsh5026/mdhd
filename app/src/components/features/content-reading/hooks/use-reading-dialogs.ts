@@ -1,6 +1,5 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
-import { useThemeFloatingPicker } from '@/components/shared/theme/store/theme-store';
 import { useToggle } from '@/hooks';
 
 /** Return shape for {@link useReadingDialogs}. */
@@ -21,9 +20,6 @@ interface UseReadingDialogsReturn {
 /**
  * Manages open/close state for reading-mode dialogs (settings, PDF export, search).
  *
- * Also handles the delayed opening of the floating theme picker after the
- * settings sheet closes, so the picker doesn't overlap the closing animation.
- *
  * @hook
  * @param handleInteraction - Callback to reset the controls-visibility timer
  *   whenever a dialog is opened.
@@ -34,17 +30,6 @@ export const useReadingDialogs = (handleInteraction: () => void): UseReadingDial
   const { state: pdfExportOpen, setTrue: openPdfExport, set: setPdfExportOpen } = useToggle();
   const { state: searchOpen, set: setSearchOpen } = useToggle();
   const { state: tocOpen, toggle: toggleToc, set: setTocOpen } = useToggle();
-
-  const { openFloatingPicker, pendingFloatingPickerOpen } = useThemeFloatingPicker();
-
-  useEffect(() => {
-    if (!settingsOpen && pendingFloatingPickerOpen) {
-      const timer = setTimeout(() => {
-        openFloatingPicker();
-      }, 350);
-      return () => clearTimeout(timer);
-    }
-  }, [settingsOpen, pendingFloatingPickerOpen, openFloatingPicker]);
 
   const handleSettingsOpen = useCallback(() => {
     openSettings();

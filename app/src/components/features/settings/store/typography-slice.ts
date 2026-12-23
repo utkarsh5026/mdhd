@@ -88,10 +88,10 @@ export interface TypographySlice {
 
 /** Factory defaults used both as the initial state and as the target for {@link TypographySlice.resetTypography}. */
 export const DEFAULT_TYPOGRAPHY_SETTINGS: TypographySettings = {
-  fontFamily: 'merriweather',
-  appFontFamily: 'cascadia-code',
-  fontSize: 18,
-  lineHeight: 1.7,
+  fontFamily: 'literata',
+  appFontFamily: 'gabarito',
+  fontSize: 19,
+  lineHeight: 1.65,
   textSizeScale: 'base',
   letterSpacing: 'normal',
   wordSpacing: 'normal',
@@ -100,6 +100,25 @@ export const DEFAULT_TYPOGRAPHY_SETTINGS: TypographySettings = {
   bodyFontWeight: 'normal',
   textIndent: 'none',
 };
+
+/** Written with every save. Blobs without it predate the Bookshelf redesign. */
+const SETTINGS_VERSION = 2;
+
+/**
+ * Moves a blob saved before the redesign onto the new default fonts.
+ *
+ * The whole object used to be written whenever any one setting changed, so an
+ * old default in there doesn't mean anyone chose it.
+ */
+function dropOldDefaults(parsed: Record<string, unknown>): Record<string, unknown> {
+  if (parsed.version === SETTINGS_VERSION) return parsed;
+  const { fontFamily, appFontFamily, ...rest } = parsed;
+  return {
+    ...rest,
+    ...(fontFamily && fontFamily !== 'merriweather' ? { fontFamily } : {}),
+    ...(appFontFamily && appFontFamily !== 'cascadia-code' ? { appFontFamily } : {}),
+  };
+}
 
 /**
  * Loads typography settings from localStorage. Tries the dedicated `typography-settings`
@@ -112,13 +131,14 @@ export const loadTypographySettings = (): TypographySettings => {
   const saved = localStorage.getItem(TYPOGRAPHY_STORAGE_KEY);
   if (saved) {
     const parsed = tryCatch(() => JSON.parse(saved), null);
-    if (parsed) return { ...DEFAULT_TYPOGRAPHY_SETTINGS, ...parsed };
+    if (parsed) return { ...DEFAULT_TYPOGRAPHY_SETTINGS, ...dropOldDefaults(parsed) };
   }
 
   const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
   if (legacy) {
-    const parsed = tryCatch(() => JSON.parse(legacy), null);
-    if (parsed && parsed.fontFamily !== undefined) {
+    const stored = tryCatch(() => JSON.parse(legacy), null);
+    if (stored && stored.fontFamily !== undefined) {
+      const parsed = dropOldDefaults(stored) as Partial<TypographySettings>;
       const migrated: TypographySettings = {
         fontFamily: parsed.fontFamily ?? DEFAULT_TYPOGRAPHY_SETTINGS.fontFamily,
         appFontFamily: parsed.appFontFamily ?? DEFAULT_TYPOGRAPHY_SETTINGS.appFontFamily,
@@ -132,7 +152,10 @@ export const loadTypographySettings = (): TypographySettings => {
         bodyFontWeight: parsed.bodyFontWeight ?? DEFAULT_TYPOGRAPHY_SETTINGS.bodyFontWeight,
         textIndent: parsed.textIndent ?? DEFAULT_TYPOGRAPHY_SETTINGS.textIndent,
       };
-      localStorage.setItem(TYPOGRAPHY_STORAGE_KEY, JSON.stringify(migrated));
+      localStorage.setItem(
+        TYPOGRAPHY_STORAGE_KEY,
+        JSON.stringify({ ...migrated, version: SETTINGS_VERSION })
+      );
       return migrated;
     }
   }
@@ -153,10 +176,7 @@ if (typeof window !== 'undefined') {
     document.body.style.fontFamily = appFontCss;
   }
 
-  if (
-    initialTypography.appFontFamily !== 'geist' &&
-    initialTypography.appFontFamily !== 'system-ui'
-  ) {
+  if (initialTypography.appFontFamily !== 'system-ui') {
     loadFont(initialTypography.appFontFamily as FontFamily).catch(() => {});
   }
 }
@@ -176,7 +196,10 @@ const patchTypography = (
 ) =>
   set((state) => {
     const newTypography = { ...state.typography, ...patch(state.typography) };
-    localStorage.setItem(TYPOGRAPHY_STORAGE_KEY, JSON.stringify(newTypography));
+    localStorage.setItem(
+      TYPOGRAPHY_STORAGE_KEY,
+      JSON.stringify({ ...newTypography, version: SETTINGS_VERSION })
+    );
     return { typography: newTypography };
   });
 
@@ -205,7 +228,7 @@ export const createTypographySlice: StateCreator<TypographySlice, [], [], Typogr
 
   setAppFontFamily: (family) =>
     patchTypography(set, () => {
-      if (family !== 'geist' && family !== 'system-ui') {
+      if (family !== 'system-ui') {
         loadFont(family as FontFamily);
       }
       document.documentElement.style.fontFamily = APP_FONT_CSS_MAP[family];

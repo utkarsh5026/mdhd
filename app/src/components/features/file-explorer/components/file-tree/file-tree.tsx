@@ -57,11 +57,11 @@ export const FileTree: React.FC<FileTreeProps> = ({
     return (
       <div className="flex flex-col items-center justify-center h-full gap-3 px-6 py-12 text-center">
         <div className="rounded-xl bg-muted/30 p-3">
-          <FolderOpen className="h-5 w-5 text-muted-foreground/35" />
+          <FolderOpen className="h-5 w-5 text-muted-foreground" />
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground/55">No files yet</p>
-          <p className="text-[11px] text-muted-foreground/40 leading-relaxed">
+          <p className="text-xs font-medium text-muted-foreground">No files yet</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Upload markdown files or drag & drop to get started
           </p>
         </div>

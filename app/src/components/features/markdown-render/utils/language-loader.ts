@@ -122,6 +122,8 @@ const languageLoaders: Record<string, LanguageLoader> = {
   cmake: legacy(() => import('@codemirror/legacy-modes/mode/cmake').then((m) => m.cmake)),
   nginx: legacy(() => import('@codemirror/legacy-modes/mode/nginx').then((m) => m.nginx)),
   protobuf: legacy(() => import('@codemirror/legacy-modes/mode/protobuf').then((m) => m.protobuf)),
+  latex: legacy(() => import('@codemirror/legacy-modes/mode/stex').then((m) => m.stex)),
+  tex: legacy(() => import('@codemirror/legacy-modes/mode/stex').then((m) => m.stex)),
   diff: legacy(() => import('@codemirror/legacy-modes/mode/diff').then((m) => m.diff)),
 };
 

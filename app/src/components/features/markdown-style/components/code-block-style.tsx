@@ -39,15 +39,15 @@ const CodeBlockStyleSettings: React.FC = () => {
                 WRAPPER_STYLES[value]
               )}
             >
-              <div className="font-mono text-[8px] leading-tight text-muted-foreground/70">
+              <div className="font-mono text-xs leading-tight text-muted-foreground">
                 <span className="text-primary/60">const</span>
                 <span className="text-foreground/60"> x = </span>
-                <span className="text-green-500/70">"hi"</span>
+                <span className="text-link/70">"hi"</span>
               </div>
             </div>
             <span
               className={cn(
-                'text-[10px] font-medium',
+                'text-xs font-medium',
                 isSelected ? 'text-foreground' : 'text-muted-foreground'
               )}
             >

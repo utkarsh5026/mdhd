@@ -37,9 +37,9 @@ const OfflineIndicator: React.FC = () => {
 
   return (
     <div
-      className={`fixed top-0 left-0 right-0 z-100 flex items-center justify-center gap-1.5 text-white text-xs py-1 transition-all duration-300 ${visible ? 'translate-y-0' : '-translate-y-full'} ${isBackOnline ? 'bg-emerald-500/90' : 'bg-amber-500/90'}`}
+      className={`fixed top-0 left-0 right-0 z-100 flex items-center justify-center gap-1.5 border-b-3 border-line text-foreground text-base font-bold py-1 transition-all duration-300 ${visible ? 'translate-y-0' : '-translate-y-full'} ${isBackOnline ? 'bg-cyan' : 'bg-tab'}`}
     >
-      {isBackOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+      {isBackOnline ? <Wifi className="size-4" /> : <WifiOff className="size-4" />}
       <span>{isBackOnline ? 'Back online' : 'Reading offline'}</span>
     </div>
   );

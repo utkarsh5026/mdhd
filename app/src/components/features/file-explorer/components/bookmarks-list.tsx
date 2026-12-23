@@ -48,7 +48,7 @@ const BookmarksList: React.FC<BookmarksListProps> = memo(({ bookmarks, className
           className="group flex items-center gap-2 px-3 py-1 hover:bg-accent/50 cursor-pointer transition-colors rounded-sm"
           onClick={() => handleNavigate(tabId, bookmark.sectionIndex)}
         >
-          <Bookmark className="h-3.5 w-3.5 text-amber-400/70 shrink-0 group-hover:text-amber-400 transition-colors" />
+          <Bookmark className="h-3.5 w-3.5 text-mark/70 shrink-0 group-hover:text-mark transition-colors" />
           <div className="flex-1 min-w-0">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -61,13 +61,13 @@ const BookmarksList: React.FC<BookmarksListProps> = memo(({ bookmarks, className
               </TooltipContent>
             </Tooltip>
             <div className="flex items-center gap-1.5">
-              <div className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/60 truncate transition-colors">
+              <div className="text-xs text-muted-foreground group-hover:text-muted-foreground truncate transition-colors">
                 {tabTitle}
               </div>
               {!isPersisted && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="text-[9px] px-1 rounded bg-muted/50 text-muted-foreground/50 shrink-0 leading-4">
+                    <span className="text-xs px-1 rounded bg-muted/50 text-muted-foreground shrink-0 leading-4">
                       local
                     </span>
                   </TooltipTrigger>
@@ -88,7 +88,7 @@ const BookmarksList: React.FC<BookmarksListProps> = memo(({ bookmarks, className
             }}
             aria-label="Remove bookmark"
           >
-            <Trash2 className="h-3.5 w-3.5 text-muted-foreground/60 hover:text-destructive transition-colors" />
+            <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive transition-colors" />
           </Button>
         </div>
       ))}

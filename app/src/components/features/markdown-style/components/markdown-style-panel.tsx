@@ -13,9 +13,6 @@ const InlineCodeStyleSettings = lazy(() => import('./inline-code-style'));
 const CodeDisplaySelector = lazy(
   () => import('@/components/features/settings/components/code-display-selector')
 );
-const CodeThemeSelector = lazy(
-  () => import('@/components/features/settings/components/code-theme-selector')
-);
 const FontFamilySelector = lazy(
   () => import('@/components/features/settings/components/font-family-selector')
 );
@@ -28,9 +25,7 @@ const SectionLoader = () => (
 
 const GroupLabel: React.FC<{ label: string }> = ({ label }) => (
   <div className="flex items-center gap-2 pt-2 pb-1">
-    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50">
-      {label}
-    </span>
+    <span className="text-xs font-semibold text-muted-foreground">{label}</span>
     <div className="h-px flex-1 bg-border/15" />
   </div>
 );
@@ -49,7 +44,7 @@ const MarkdownStylePanel: React.FC = memo(() => {
             </div>
             <div>
               <div className="text-xs font-semibold text-foreground">Markdown Style</div>
-              <div className="text-[10px] text-muted-foreground">Element appearance</div>
+              <div className="text-xs text-muted-foreground">Element appearance</div>
             </div>
           </div>
           <Button
@@ -99,7 +94,6 @@ const MarkdownStylePanel: React.FC = memo(() => {
         <Suspense fallback={<SectionLoader />}>
           <div className="space-y-5 [&_h3]:text-sm [&_p]:text-xs [&_.text-base]:text-sm [&_.text-sm]:text-xs">
             <CodeDisplaySelector />
-            <CodeThemeSelector />
           </div>
         </Suspense>
       </div>

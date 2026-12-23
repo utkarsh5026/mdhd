@@ -4,6 +4,7 @@ import {
   countWords,
   estimateReadingTime,
   parseMarkdownIntoSections,
+  readingMinutes,
   slugify,
   toSearchableText,
 } from './parsing';
@@ -455,5 +456,65 @@ describe('parseMarkdownIntoSections', () => {
       expect(sections[0].title).toBe('Introduction');
       expect(sections[1].title).toBe('Section One');
     });
+  });
+});
+
+describe('parseMarkdownIntoSections with awkward documents', () => {
+  const titles = (markdown: string) =>
+    parseMarkdownIntoSections(markdown).sections.map(({ title }) => title);
+
+  it('reads underlined headings', () => {
+    const { sections } = parseMarkdownIntoSections(
+      'Title\n=====\n\nText.\n\nPart\n----\n\nMore.\n'
+    );
+    expect(sections.map(({ title, level }) => [title, level])).toEqual([
+      ['Title', 1],
+      ['Part', 2],
+    ]);
+    expect(sections[0].content).toBe('# Title\n\nText.\n\n');
+  });
+
+  it('does not take a rule, a list or a table for an underlined heading', () => {
+    expect(titles('# A\n\n---\n\n- item\n---\n\n| a |\n---\n')).toEqual(['A']);
+  });
+
+  it('ignores headings inside tilde fences and longer backtick fences', () => {
+    expect(
+      titles('# A\n~~~\n# no\n```\n# no\n~~~\n# B\n````\n```\n# no\n```\n````\n# C\n')
+    ).toEqual(['A', 'B', 'C']);
+  });
+
+  it('shows headings as plain words while keeping their markup in the content', () => {
+    const { sections } = parseMarkdownIntoSections('## The **`read_file`** [helper](x.md) ##\n');
+    expect(sections[0].title).toBe('The read_file helper');
+    expect(sections[0].content).toContain('**`read_file`**');
+  });
+
+  it('leaves snake_case and arithmetic alone', () => {
+    expect(titles('# my_long_name and 2 * 3 * 4\n')).toEqual(['my_long_name and 2 * 3 * 4']);
+  });
+
+  it('gives every section its own non-empty id, whatever the script', () => {
+    const { sections } = parseMarkdownIntoSections(
+      '# 你好\n# 🎉\n# 🎉\n# مرحبا\n# a\n# a\n# a-1\n'
+    );
+    const ids = sections.map(({ id }) => id);
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids[0]).toBe('你好');
+  });
+
+  it('keeps two-space line breaks', () => {
+    expect(parseMarkdownIntoSections('# A\none  \ntwo\n').sections[0].content).toContain('one  \n');
+  });
+
+  it('counts words in languages written without spaces', () => {
+    expect(countWords('今日は良い天気です')).toBeGreaterThan(3);
+  });
+
+  it('allows for code when estimating minutes', () => {
+    const code = `# A\n\`\`\`\n${'x\n'.repeat(100)}\`\`\`\n`;
+    expect(readingMinutes(parseMarkdownIntoSections(code).sections)).toBe(5);
+    expect(readingMinutes([])).toBe(0);
   });
 });

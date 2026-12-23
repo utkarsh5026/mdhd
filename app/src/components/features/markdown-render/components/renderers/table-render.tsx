@@ -1,27 +1,14 @@
 import { toPng } from 'html-to-image';
-import React, { useRef } from 'react';
+import { Maximize2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 
 import { BottomSheet, BottomSheetContent, BottomSheetTitle } from '@/components/ui/bottom-sheet';
+import { Button } from '@/components/ui/button';
 import ExportContextMenu from '@/components/ui/export-context-menu';
 import { useToggle } from '@/hooks';
+import { cn } from '@/lib/utils';
 import { download, getNearestHeading, toFilename } from '@/utils/download';
-
-/** Props accepted by any of the six HTML table elements rendered by this module. */
-type TableElementProps = React.ComponentPropsWithoutRef<
-  'table' | 'thead' | 'tbody' | 'tr' | 'th' | 'td'
->;
-
-/**
- * Props for the `TableRender` dispatcher component.
- *
- * @param type  - The HTML table element tag to render.
- * @param props - Native HTML props forwarded to that element.
- */
-interface TableRenderProps {
-  type: 'table' | 'thead' | 'tbody' | 'tr' | 'th' | 'td';
-  props: TableElementProps;
-}
 
 function extractRows(container: HTMLElement): string[][] {
   const rows = Array.from(container.querySelectorAll('tr'));
@@ -31,26 +18,69 @@ function extractRows(container: HTMLElement): string[][] {
 }
 
 /**
- * Renders a `<table>` inside a horizontally-scrollable, rounded container with a
- * right-click context menu offering PNG, CSV, and Excel export actions.
+ * Whether a scrolling element has more than it can show, and in which direction.
+ */
+function useOverflow(ref: React.RefObject<HTMLElement | null>) {
+  const [overflow, setOverflow] = useState({ isOverflowing: false, isAtEnd: true });
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const measure = () => {
+      const { scrollWidth, clientWidth, scrollHeight, clientHeight, scrollLeft } = element;
+      const isOverflowing = scrollWidth > clientWidth + 1 || scrollHeight > clientHeight + 1;
+      const isAtEnd = scrollLeft + clientWidth >= scrollWidth - 2;
+      setOverflow((previous) =>
+        previous.isOverflowing === isOverflowing && previous.isAtEnd === isAtEnd
+          ? previous
+          : { isOverflowing, isAtEnd }
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    element.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      element.removeEventListener('scroll', measure);
+    };
+  }, [ref]);
+
+  return overflow;
+}
+
+const TABLE_CLASSES =
+  'w-full border-separate border-spacing-0 font-(family-name:--font-ui) text-[17px] leading-snug';
+
+/**
+ * A table that keeps to its page whatever is in it.
  *
- * @component
- * @param props - Standard HTML `<table>` props forwarded to the inner element.
+ * Wide ones scroll sideways, long ones scroll under a header that stays put,
+ * and either can be opened over the whole window. Right-clicking offers PNG,
+ * CSV and Excel copies.
  */
 const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) => {
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { state: sheetOpen, setTrue: openSheet, set: setSheetOpen } = useToggle();
+  const { isOverflowing, isAtEnd } = useOverflow(scrollRef);
+  const title = () => getNearestHeading(tableRef.current) || 'Table';
 
   const exportItems = [
     {
       label: 'Image',
       description: 'PNG · 2× resolution',
       onSelect: async () => {
-        const el = wrapperRef.current;
+        const el = tableRef.current;
         if (!el) return;
         try {
-          const dataUrl = await toPng(el, { pixelRatio: 2 });
-          download(dataUrl, toFilename(getNearestHeading(wrapperRef.current), 'png', 'table'));
+          const backgroundColor = getComputedStyle(document.documentElement)
+            .getPropertyValue('--background')
+            .trim();
+          const dataUrl = await toPng(el, { pixelRatio: 2, backgroundColor });
+          download(dataUrl, toFilename(getNearestHeading(el), 'png', 'table'));
         } catch (err) {
           console.error('[TableRender] image export failed', err);
         }
@@ -60,10 +90,9 @@ const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) 
       label: 'CSV',
       description: 'Comma-separated',
       onSelect: () => {
-        const el = wrapperRef.current;
+        const el = tableRef.current;
         if (!el) return;
-        const rows = extractRows(el);
-        const csv = rows
+        const csv = extractRows(el)
           .map((row) =>
             row
               .map((cell) => {
@@ -76,7 +105,7 @@ const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         download(
           URL.createObjectURL(blob),
-          toFilename(getNearestHeading(wrapperRef.current), 'csv', 'table'),
+          toFilename(getNearestHeading(el), 'csv', 'table'),
           true
         );
       },
@@ -85,103 +114,90 @@ const TableWrapper: React.FC<React.ComponentPropsWithoutRef<'table'>> = (props) 
       label: 'Excel',
       description: '.xlsx spreadsheet',
       onSelect: () => {
-        const el = wrapperRef.current;
+        const el = tableRef.current;
         if (!el) return;
-        const rows = extractRows(el);
-        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const ws = XLSX.utils.aoa_to_sheet(extractRows(el));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Table');
-        XLSX.writeFile(wb, toFilename(getNearestHeading(wrapperRef.current), 'xlsx', 'table'));
+        XLSX.writeFile(wb, toFilename(getNearestHeading(el), 'xlsx', 'table'));
       },
     },
   ];
 
   return (
-    <>
+    <div data-wide className="my-7">
       <ExportContextMenu title="Export table" items={exportItems}>
-        <div
-          className="my-4 sm:my-6 overflow-x-auto rounded-2xl border border-border no-swipe cursor-zoom-in"
-          onClick={openSheet}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') openSheet();
-          }}
-        >
-          <div ref={wrapperRef} className="min-w-full overflow-hidden rounded-2xl shadow-sm">
-            <table
-              {...props}
-              className="min-w-full divide-y divide-border border-separate border-spacing-0 text-xs sm:text-base"
-            />
+        <div className="relative overflow-hidden rounded-xl border-3 border-line">
+          <div
+            ref={scrollRef}
+            // Focusable so the keyboard can scroll it, and keeps those keys.
+            tabIndex={isOverflowing ? 0 : undefined}
+            role={isOverflowing ? 'region' : undefined}
+            aria-label={isOverflowing ? 'Table, scrollable' : undefined}
+            data-keys
+            className={cn(
+              'max-h-[min(70vh,640px)] overflow-auto -outline-offset-3',
+              isOverflowing && 'no-swipe'
+            )}
+          >
+            <table {...props} ref={tableRef} className={TABLE_CLASSES} />
           </div>
+          {!isAtEnd && (
+            // A torn-off edge: there are more columns this way.
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 border-r-8 border-dotted border-line"
+            />
+          )}
         </div>
       </ExportContextMenu>
 
-      <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <BottomSheetContent>
-          <BottomSheetTitle>{getNearestHeading(wrapperRef.current) || 'Table'}</BottomSheetTitle>
+      {isOverflowing && (
+        <Button variant="ghost" size="sm" className="mt-1.5" onClick={openSheet}>
+          <Maximize2 strokeWidth={2.75} />
+          Open the whole table
+        </Button>
+      )}
 
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-border/40 max-w-3xl mx-auto">
-            <table
-              {...props}
-              className="min-w-full divide-y divide-border border-separate border-spacing-0 text-sm sm:text-lg"
-            />
+      <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <BottomSheetContent
+          aria-describedby={undefined}
+          className="flex h-[92dvh] flex-col overflow-hidden sm:h-[92dvh] md:h-[92dvh]"
+        >
+          <BottomSheetTitle className="line-clamp-2">{title()}</BottomSheetTitle>
+          <div className="mt-4 min-h-0 flex-1 overflow-auto rounded-xl border-3 border-line">
+            <table {...props} className={TABLE_CLASSES} />
           </div>
         </BottomSheetContent>
       </BottomSheet>
-    </>
+    </div>
   );
 };
 
-/**
- * Dispatches to the correct styled table sub-element based on the `type` prop.
- *
- * Acts as a unified entry point for react-markdown's table node renderers,
- * applying consistent Tailwind styles to each HTML table element variant.
- *
- * @component
- * @param props.type  - The table element tag to render (`table` | `thead` | `tbody` | `tr` | `th` | `td`).
- * @param props.props - Native HTML props forwarded to the rendered element.
- */
-const TableRender: React.FC<TableRenderProps> = ({ type, props }) => {
-  switch (type) {
-    case 'table':
-      return <TableWrapper {...(props as React.ComponentPropsWithoutRef<'table'>)} />;
-    case 'thead':
-      return (
-        <thead {...(props as React.ComponentPropsWithoutRef<'thead'>)} className="bg-muted/50" />
-      );
-    case 'tbody':
-      return (
-        <tbody
-          {...(props as React.ComponentPropsWithoutRef<'tbody'>)}
-          className="divide-y divide-border bg-card"
-        />
-      );
-    case 'tr':
-      return (
-        <tr
-          {...(props as React.ComponentPropsWithoutRef<'tr'>)}
-          className="hover:bg-muted/30 transition-colors duration-150"
-        />
-      );
-    case 'th':
-      return (
-        <th
-          {...(props as React.ComponentPropsWithoutRef<'th'>)}
-          className="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-medium text-foreground/80 uppercase tracking-wide sm:tracking-wider wrap-break-word"
-        />
-      );
-    case 'td':
-      return (
-        <td
-          {...(props as React.ComponentPropsWithoutRef<'td'>)}
-          className="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-base text-foreground/80 wrap-break-word leading-5 sm:leading-7"
-        />
-      );
-    default:
-      return null;
-  }
-};
+/** Wraps at words, and inside them only when one alone is wider than a column. */
+const CELL_CLASSES =
+  'min-w-[8rem] max-w-[24rem] px-3.5 py-2.5 align-top [overflow-wrap:anywhere] [&:not(:last-child)]:border-r-2 border-line/25';
 
-export default TableRender;
+const Header: React.FC<React.ComponentPropsWithoutRef<'th'>> = (props) => (
+  <th
+    {...props}
+    dir="auto"
+    className={cn(
+      CELL_CLASSES,
+      'sticky top-0 z-1 border-b-3 border-b-line bg-tab font-bold',
+      // Alignment set in the document arrives as an inline style and wins.
+      'text-start'
+    )}
+  />
+);
+
+const Cell: React.FC<React.ComponentPropsWithoutRef<'td'>> = (props) => (
+  <td {...props} dir="auto" className={CELL_CLASSES} />
+);
+
+const Row: React.FC<React.ComponentPropsWithoutRef<'tr'>> = (props) => (
+  <tr {...props} className="even:bg-muted" />
+);
+
+/** The table elements, for the renderer's component map. */
+export const tableComponents = { table: TableWrapper, th: Header, td: Cell, tr: Row };

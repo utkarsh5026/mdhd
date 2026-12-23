@@ -12,9 +12,7 @@ const OutlinePanel: React.FC<OutlinePanelProps> = memo(({ className }) => {
   return (
     <div className={cn('flex flex-col flex-1 overflow-hidden', className)}>
       <div className="px-3 py-1.5 border-b border-border/30">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 select-none">
-          Outline
-        </span>
+        <span className="text-xs font-semibold text-muted-foreground select-none">Outline</span>
       </div>
       <SidebarToc className="flex-1" />
     </div>

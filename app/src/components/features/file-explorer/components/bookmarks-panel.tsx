@@ -9,13 +9,11 @@ const BookmarksPanel: React.FC = memo(() => {
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
       <div className="px-3 py-1.5 border-b border-border/30">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 select-none">
-          Bookmarks
-        </span>
+        <span className="text-xs font-semibold text-muted-foreground select-none">Bookmarks</span>
       </div>
       <div className="flex flex-col flex-1 overflow-y-auto">
         {allBookmarks.length === 0 ? (
-          <p className="text-xs text-muted-foreground/50 px-3 py-4 text-center">
+          <p className="text-xs text-muted-foreground px-3 py-4 text-center">
             Bookmark sections while reading
           </p>
         ) : (

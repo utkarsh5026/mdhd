@@ -38,9 +38,9 @@ export function StyleOptionGroup<T extends string>({
           onClick={() => onChange(option.value)}
           title={option.label}
           className={cn(
-            'flex-1 flex flex-col items-center justify-center rounded transition-all duration-150',
+            'flex-1 flex flex-col items-center justify-center rounded-lg transition-colors duration-150',
             value === option.value
-              ? 'bg-background shadow-sm text-foreground'
+              ? 'bg-cyan text-foreground font-bold'
               : 'text-muted-foreground hover:text-foreground'
           )}
         >

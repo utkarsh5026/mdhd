@@ -11,7 +11,7 @@ export interface AvatarProps {
 }
 
 const sizeClasses = {
-  sm: 'h-6 w-6 text-[10px]',
+  sm: 'h-6 w-6 text-xs',
   md: 'h-8 w-8 text-xs',
   lg: 'h-10 w-10 text-sm',
 };
@@ -47,9 +47,7 @@ const Avatar: React.FC<AvatarProps> = ({ name, src, size = 'sm', className, refe
           onError={() => setImgFailed(true)}
         />
       ) : (
-        <span className="font-semibold text-primary-foreground select-none tracking-wide">
-          {initials}
-        </span>
+        <span className="font-semibold text-primary-foreground select-none ">{initials}</span>
       )}
     </div>
   );

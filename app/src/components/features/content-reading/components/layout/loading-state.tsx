@@ -1,21 +1,11 @@
-import React from 'react';
+import Mascot from '@/components/shared/mascot/mascot';
 
-import styles from './loading-state.module.css';
-
-const LoadingState: React.FC = () => {
-  return (
-    <div className="flex flex-col items-center justify-center h-full gap-6">
-      {/* Breathing dots */}
-      <div className="flex items-center gap-3">
-        {[0, 1, 2].map((index) => (
-          <div key={index} className={`w-3 h-3 bg-primary rounded-full ${styles.dot}`} />
-        ))}
-      </div>
-
-      {/* Simple loading text */}
-      <p className="text-sm text-muted-foreground">Loading content...</p>
-    </div>
-  );
-};
+/** Stands in for a document while it is fetched from storage. */
+const LoadingState: React.FC = () => (
+  <div role="status" className="flex h-full flex-col items-center justify-center gap-5">
+    <Mascot className="w-28" />
+    <p className="text-lg font-bold">Opening the book</p>
+  </div>
+);
 
 export default LoadingState;
