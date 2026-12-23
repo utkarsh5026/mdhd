@@ -1,5 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
-import { CloudUpload, KeyRound, PanelLeft, ScrollText, WifiOff } from 'lucide-react';
+import {
+  CloudUpload,
+  FileText,
+  KeyRound,
+  LibraryBig,
+  Moon,
+  PanelLeft,
+  ScrollText,
+  WifiOff,
+} from 'lucide-react';
 
 /**
  * One thing that changed, written for someone who has never read the diff.
@@ -44,6 +53,32 @@ export interface Release {
  * whenever a pull request is opened.
  */
 export const RELEASES: Release[] = [
+  {
+    id: '2026-12-23-bookshelf',
+    version: 'v1.2',
+    date: '2026-12-23',
+    title: 'Your documents are on a shelf',
+    tagline: 'A new look for finding and reading documents, by day and by night.',
+    highlights: [
+      {
+        icon: LibraryBig,
+        title: 'A shelf in place of the sidebar',
+        description: 'Pick a book to open it, and look under Tools for search, files and settings.',
+      },
+      {
+        icon: Moon,
+        title: 'Day and night themes',
+        description:
+          'Two themes replace the old collection, and night is charcoal with yellow buttons.',
+      },
+      {
+        icon: FileText,
+        title: 'More kinds of files',
+        description:
+          'You can now add OpenDocument, RTF, older Word, CSV, log and plain text files.',
+      },
+    ],
+  },
   {
     id: '2026-08-17-offline',
     version: 'v1.1',
